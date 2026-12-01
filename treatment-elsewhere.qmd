@@ -1,0 +1,11 @@
+# Treatment Elsewhere
+Goldburd et al
+Baselines
+
+Examples of baselines
+
+Werner Modlin most specific
+
+Practitioner's guide
+
+Stability over time Chalk et al

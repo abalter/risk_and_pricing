@@ -107,13 +107,13 @@ Suppose the base is extremely rare.
 
 Example:
 
-- Age = 88
+-   Age = 88
 
-- Sports car
+-   Sports car
 
-- Maximum deductible
+-   Maximum deductible
 
-- Coastal territory
+-   Coastal territory
 
 Then the one-way tables all become "effects relative to the 88-year-old sports-car driver."
 
@@ -211,11 +211,11 @@ A small change in the chosen base category can significantly change the tables.
 
 Suppose the base territory changes from:
 
-- Territory A
+-   Territory A
 
 to
 
-- Territory B
+-   Territory B
 
 with a strong territory-by-age interaction.
 
@@ -243,13 +243,13 @@ So relative to the goals of sensitivity analysis, explainable AI, or scientific 
 
 Relative to the goals of insurance rating, many of those "limitations" are actually advantages:
 
-- dependence on a chosen reference class,
+-   dependence on a chosen reference class,
 
-- exact interpretation relative to that class,
+-   exact interpretation relative to that class,
 
-- independence from portfolio mix,
+-   independence from portfolio mix,
 
-- exact reconstruction of the pricing model.
+-   exact reconstruction of the pricing model.
 
 In fact, I would frame the relationship this way:
 
@@ -257,7 +257,7 @@ Functional ANOVA sacrifices dependence on a reference point to obtain a global, 
 
 That trade-off seems to be the central conceptual distinction between your construction and the classical ANOVA family.
 
-## Prompt 2: rove the general operator identity
+## Prompt 2: prove the general operator identity
 
 **Answer**
 
@@ -399,7 +399,7 @@ the Boolean lattice.
 
 For $p = 3$,
 
-```
+```         
 123
 / | \
 12 13 23
@@ -531,34 +531,7 @@ $$
 
 ------------------------------------------------------------------------
 
-### Compute $\mathbf{g}\left( \mathbf{S} \right)$
-
-Substituting the definition of $F$,
-
-$$
-\begin{matrix}
- & g(S) = \sum_{R \subseteq S}^{}(\left. \  - 1\left. \ ) \right.\ ^{\mid S \mid - \mid R \mid}f\left( v_{R},b_{- R} \right). \right.\  & & \text{(3)}
-\end{matrix}
-$$
-
-For $S = \left\{ 1,2 \right\}$,
-
-$$
-g_{12} = f\left( v_{1},v_{2} \right) - f\left( v_{1},b_{2} \right) - f\left( b_{1},v_{2} \right) + f\left( b_{1},b_{2} \right).
-$$
-
-For $S = \left\{ 1,2,3 \right\}$,
-
-$$
-\begin{aligned}
-g_{123} & = f\left( v_{1},v_{2},v_{3} \right) \\
- & \  - f\left( v_{1},v_{2},b_{3} \right) - f\left( v_{1},b_{2},v_{3} \right) - f\left( b_{1},v_{2},v_{3} \right) \\
- & \  + f\left( v_{1},b_{2},b_{3} \right) + f\left( b_{1},v_{2},b_{3} \right) + f\left( b_{1},b_{2},v_{3} \right) \\
- & \  - f\left( b_{1},b_{2},b_{3} \right).
-\end{aligned}
-$$
-
-This is just inclusion-exclusion.
+### f
 
 ------------------------------------------------------------------------
 
@@ -612,13 +585,13 @@ is exactly the Möbius inversion formula.
 
 This is why your proof feels so natural. You have independently rediscovered the Boolean-lattice Möbius transform, with:
 
-- subsets $S$= variable combinations,
+-   subsets $S$= variable combinations,
 
-- $F(S)$= prediction with those variables moved off baseline,
+-   $F(S)$= prediction with those variables moved off baseline,
 
-- $g(S)$= the pure incremental contribution,
+-   $g(S)$= the pure incremental contribution,
 
-- $\Delta_{S}$= the Möbius operator.
+-   $\Delta_{S}$= the Möbius operator.
 
 The identity
 
@@ -662,15 +635,15 @@ $$
 
 means:
 
-- variables 1 and 2 at target,
+-   variables 1 and 2 at target,
 
-- variable 3 at baseline.
+-   variable 3 at baseline.
 
 This is often called a **cooperative game**:
 
-- variables are players,
+-   variables are players,
 
-- $F(S)$ is the worth of coalition $S$.
+-   $F(S)$ is the worth of coalition $S$.
 
 ### Your method: keep interactions explicit
 
@@ -885,13 +858,13 @@ For rating plans, however, variables are often dependent.
 
 Examples:
 
-- Vehicle age and vehicle value.
+-   Vehicle age and vehicle value.
 
-- Driver age and years licensed.
+-   Driver age and years licensed.
 
-- Territory and weather.
+-   Territory and weather.
 
-- Number of drivers and household composition.
+-   Number of drivers and household composition.
 
 Some combinations may be rare or impossible.
 
@@ -1043,9 +1016,9 @@ I think there are really three situations.
 
 Example:
 
-- Vehicle age.
+-   Vehicle age.
 
-- Vehicle value.
+-   Vehicle value.
 
 Every combination exists, although some are rare.
 
@@ -1279,11 +1252,11 @@ This produces something closer to conditional SHAP and dependent-input ANOVA.
 
 The downside is immediate:
 
-- decomposition now depends on the data distribution;
+-   decomposition now depends on the data distribution;
 
-- tables cease to be purely model properties;
+-   tables cease to be purely model properties;
 
-- exact reproducibility of the model is generally lost.
+-   exact reproducibility of the model is generally lost.
 
 This seems contrary to your goals.
 
@@ -1357,9 +1330,9 @@ This is probably the mathematically deepest extension.
 
 Suppose you have:
 
-- age band,
+-   age band,
 
-- years licensed,
+-   years licensed,
 
 with the constraint
 
@@ -1417,8 +1390,8 @@ How do I attribute model behavior when the coordinate directions themselves are 
 
 The **path method** gives up uniqueness and keeps interpretability. The **poset method** keeps uniqueness and gives up simple variable attribution.
 
-|  | **Path method** | **Poset method** |
-|----|----|----|
+|   | **Path method** | **Poset method** |
+|------------------------|------------------------|------------------------|
 | Objects | Valid states | Valid states |
 | Uses invalid cells? | No | No |
 | Requires chosen paths? | Yes | No |
@@ -1434,7 +1407,7 @@ The **path method** gives up uniqueness and keeps interpretability. The **poset 
 
 Suppose valid states are:
 
-```
+```         
 b -> A -> C
 \ /
 -> B ---
@@ -1462,13 +1435,13 @@ The path method is fundamentally about **marginal contributions along transition
 
 This is exactly the idea behind:
 
-- Shapley values
+-   Shapley values
 
-- Integrated Gradients
+-   Integrated Gradients
 
-- Aumann-Shapley values
+-   Aumann-Shapley values
 
-- many causal attribution methods
+-   many causal attribution methods
 
 You specify how a state changes and allocate effects along that process.
 
@@ -1486,15 +1459,15 @@ Different paths produce different allocations.
 
 You then need another principle:
 
-- average over paths (Shapley),
+-   average over paths (Shapley),
 
-- shortest path,
+-   shortest path,
 
-- geodesic,
+-   geodesic,
 
-- causal path,
+-   causal path,
 
-- etc.
+-   etc.
 
 The decomposition problem moves from algebra to path selection.
 
@@ -1506,7 +1479,7 @@ Instead of choosing paths, define an order.
 
 Suppose valid states are
 
-```
+```         
 C
 / \
 A B
@@ -1660,8 +1633,7 @@ $$
 
 Think of this as a graph:
 
-```
-{1,2}
+```{1,2}
 / \
 {1} {2}
 \ /
@@ -1672,13 +1644,13 @@ Each path corresponds to an ordering in which variables enter.
 
 For two variables there are only two paths:
 
-```
+```         
 ∅ -> {1} -> {1,2}
 ```
 
 and
 
-```
+```         
 ∅ -> {2} -> {1,2}
 ```
 
@@ -1790,8 +1762,7 @@ Shapley distributes it.
 
 The picture becomes
 
-```
-{1,2,3}
+```{1,2,3}
 / | \
 {1,2} {1,3} {2,3}
 / \ | / \
@@ -1810,13 +1781,13 @@ paths from $\varnothing$ to $\left\{ 1,2,3 \right\}$.
 
 For example:
 
-```
+```         
 ∅ -> {1} -> {1,2} -> {1,2,3}
 ```
 
 or
 
-```
+```         
 ∅ -> {3} -> {1,3} -> {1,2,3}
 ```
 
@@ -2037,9 +2008,9 @@ $$
 
 This gives a very clean interpretation:
 
-- **Möbius coefficients** $g_{T}$ are the pure subset effects.
+-   **Möbius coefficients** $g_{T}$ are the pure subset effects.
 
-- **Shapley values** are obtained by distributing each $k$-way effect equally among its $k$ participating variables.
+-   **Shapley values** are obtained by distributing each $k$-way effect equally among its $k$ participating variables.
 
 So your rating-table decomposition is strictly richer. It keeps the full interaction structure $\left\{ g_{T} \right\}$. The Shapley transformation is the linear projection
 
@@ -2200,11 +2171,11 @@ is exactly the probability that the set of variables appearing before $i$ is pre
 
 Proof:
 
-- The elements of $S$ may be ordered in $\mid S \mid !$ ways before $i$.
+-   The elements of $S$ may be ordered in $\mid S \mid !$ ways before $i$.
 
-- The remaining $p - \mid S \mid - 1$ variables may be ordered arbitrarily after $i$.
+-   The remaining $p - \mid S \mid - 1$ variables may be ordered arbitrarily after $i$.
 
-- Total permutations are $p!$.
+-   Total permutations are $p!$.
 
 Hence the probability.
 
@@ -2290,13 +2261,13 @@ QED.
 
 This proof makes the relationship to your decomposition especially transparent:
 
-- Möbius inversion produces the **pure interaction terms** $g_{T}$.
+-   Möbius inversion produces the **pure interaction terms** $g_{T}$.
 
-- Shapley averages over all orderings of variable arrival.
+-   Shapley averages over all orderings of variable arrival.
 
-- Averaging over orderings causes a $k$-way interaction $g_{T}$ to be allocated equally among its $k$ participants.
+-   Averaging over orderings causes a $k$-way interaction $g_{T}$ to be allocated equally among its $k$ participants.
 
-- Algebraically, that averaging is the linear operator $A$ with entries $1/ \mid T \mid$.
+-   Algebraically, that averaging is the linear operator $A$ with entries $1/ \mid T \mid$.
 
 ## Prompt 11: Extend it to a general poset
 
@@ -2338,7 +2309,7 @@ Let $P$ be any finite partially ordered set.
 
 For example:
 
-```
+```         
 z
 / \
 x y
@@ -2414,13 +2385,13 @@ In a general poset, nodes need not correspond to variable subsets.
 
 They could instead be
 
-- admissible states,
+-   admissible states,
 
-- valid rating cells,
+-   valid rating cells,
 
-- constrained configurations,
+-   constrained configurations,
 
-- reachable states in a workflow.
+-   reachable states in a workflow.
 
 That is the price of generality.
 
@@ -2530,13 +2501,13 @@ $$
 
 Properties:
 
-- unique,
+-   unique,
 
-- exact,
+-   exact,
 
-- interaction structure preserved,
+-   interaction structure preserved,
 
-- depends only on the poset.
+-   depends only on the poset.
 
 #### Chain averaging
 
@@ -2550,11 +2521,11 @@ or node attributions.
 
 Properties:
 
-- depends on a measure on chains,
+-   depends on a measure on chains,
 
-- interaction structure gets redistributed,
+-   interaction structure gets redistributed,
 
-- analogous to Shapley.
+-   analogous to Shapley.
 
 ------------------------------------------------------------------------
 
@@ -2686,11 +2657,11 @@ whenever any variable of $S$ is at baseline.
 
 Interpretation:
 
-- main effect = departure from the base risk;
+-   main effect = departure from the base risk;
 
-- interaction = incremental departure beyond all lower-order departures;
+-   interaction = incremental departure beyond all lower-order departures;
 
-- depends only on model and chosen base cell.
+-   depends only on model and chosen base cell.
 
 ------------------------------------------------------------------------
 
@@ -2730,11 +2701,11 @@ Interactions average to zero in each of their own variables.
 
 Interpretation:
 
-- main effects are deviations from population means;
+-   main effects are deviations from population means;
 
-- interactions are whatever remains after averaging out lower-order terms;
+-   interactions are whatever remains after averaging out lower-order terms;
 
-- depends on the distribution $P(X)$.
+-   depends on the distribution $P(X)$.
 
 ------------------------------------------------------------------------
 
@@ -2815,9 +2786,9 @@ $$
 
 Interpretation:
 
-- keep no explicit interactions;
+-   keep no explicit interactions;
 
-- split every $k$-way interaction equally among its $k$ participants.
+-   split every $k$-way interaction equally among its $k$ participants.
 
 Examples:
 
@@ -3054,9 +3025,9 @@ Measure departures from a designated reference risk.
 
 The decomposition depends on:
 
-- the model,
+-   the model,
 
-- the choice of base cell.
+-   the choice of base cell.
 
 It does **not** depend on portfolio mix.
 
@@ -3102,9 +3073,9 @@ Measure departures from average behavior.
 
 The decomposition depends on:
 
-- the model,
+-   the model,
 
-- the distribution of inputs.
+-   the distribution of inputs.
 
 Thus if portfolio mix changes, the ANOVA components change.
 
@@ -3139,7 +3110,7 @@ It is common implicitly in sensitivity analysis and local explainability.
 ### Comparison
 
 | **Property** | **Base anchored** | **Functional ANOVA** | **Midpoint anchored** |
-|----|----|----|----|
+|------------------|------------------|------------------|------------------|
 | Projection $P_{i}$ | evaluate at $b_{i}$ | average over $x_{i}$ | evaluate at $m_{i}$ |
 | Constraint | vanish at baseline | mean zero | vanish at midpoint |
 | Depends on input distribution? | No | Yes | No |
@@ -3164,11 +3135,11 @@ $$
 
 What changes is the meaning of "remove variable $i$":
 
-- **Base anchored:** set $x_{i} = b_{i}$.
+-   **Base anchored:** set $x_{i} = b_{i}$.
 
-- **Midpoint anchored:** set $x_{i} = m_{i}$.
+-   **Midpoint anchored:** set $x_{i} = m_{i}$.
 
-- **Functional ANOVA:** average over $x_{i}$.
+-   **Functional ANOVA:** average over $x_{i}$.
 
 Everything else, including the Boolean-lattice structure and Möbius inversion, is the same.
 
@@ -3324,9 +3295,9 @@ $$
 
 How much should be attributed to:
 
-- $X_{1}$?
+-   $X_{1}$?
 
-- $X_{2}$?
+-   $X_{2}$?
 
 There is no unique answer.
 
@@ -3358,17 +3329,17 @@ The components exist.
 
 But:
 
-- orthogonality is lost,
+-   orthogonality is lost,
 
-- variance does not decompose cleanly,
+-   variance does not decompose cleanly,
 
-- sensitivity indices become ambiguous.
+-   sensitivity indices become ambiguous.
 
 This literature is often called **dependent-input ANOVA** or **generalized functional ANOVA**.
 
 A key reference is:
 
-- Chastaing, Gamboa & Prieur (2012), *Generalized Hoeffding-Sobol decomposition for dependent variables*.
+-   Chastaing, Gamboa & Prieur (2012), *Generalized Hoeffding-Sobol decomposition for dependent variables*.
 
 ------------------------------------------------------------------------
 
@@ -3418,18 +3389,18 @@ $$
 
 exists whether the inputs are:
 
-- independent,
+-   independent,
 
-- correlated,
+-   correlated,
 
-- deterministically related,
+-   deterministically related,
 
-- even physically impossible in some combinations.
+-   even physically impossible in some combinations.
 
 This is a major conceptual distinction.
 
 | **Property** | **Base anchored** | **Functional ANOVA** |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | Requires probability distribution | No | Yes |
 | Requires independence for classical theory | No | Yes |
 | Depends on portfolio mix | No | Yes |
@@ -3474,11 +3445,11 @@ $$
 
 and one can cleanly say:
 
-- $V_{1}$ is due to $X_{1}$,
+-   $V_{1}$ is due to $X_{1}$,
 
-- $V_{2}$ is due to $X_{2}$,
+-   $V_{2}$ is due to $X_{2}$,
 
-- $V_{12}$ is their interaction.
+-   $V_{12}$ is their interaction.
 
 But if $X_{1}$ and $X_{2}$ are dependent, this becomes ambiguous.
 
@@ -3626,9 +3597,9 @@ $$
 
 where:
 
-- $g_{T}$ is a pure interaction contribution to explained variance,
+-   $g_{T}$ is a pure interaction contribution to explained variance,
 
-- each $k$-way interaction is split equally among its $k$ participants.
+-   each $k$-way interaction is split equally among its $k$ participants.
 
 Thus Shapley effects are not a different decomposition of the variance game.
 
@@ -3756,9 +3727,9 @@ $$
 
 Interventional Shapley may evaluate
 
-- age = 20,
+-   age = 20,
 
-- years licensed = 40,
+-   years licensed = 40,
 
 because it treats the variables independently.
 
@@ -3893,7 +3864,7 @@ In contrast, conditional Shapley would replace your baseline evaluations with ex
 ### A useful summary
 
 | **Method** | **Uses dependence?** | **Evaluates impossible cells?** | **Explains** |
-|----|----|----|----|
+|------------------|------------------|------------------|------------------|
 | Your base-anchored tables | No | Potentially yes | Structure of the model |
 | Interventional Shapley | No | Potentially yes | Effect of changing variables |
 | Conditional Shapley | Yes | Generally no | Information carried by variables |
@@ -3901,14 +3872,14 @@ In contrast, conditional Shapley would replace your baseline evaluations with ex
 
 The deepest distinction is:
 
-- **Interventional Shapley** attributes effects according to how the model uses variables.
+-   **Interventional Shapley** attributes effects according to how the model uses variables.
 
-- **Conditional Shapley** attributes effects according to how much information variables contain about the prediction.
+-   **Conditional Shapley** attributes effects according to how much information variables contain about the prediction.
 
-- **Your decomposition** does not perform attribution at all; it preserves the full interaction hierarchy before any redistribution, which is why it avoids many of the dependence ambiguities that motivate Shapley in the first place.
+-   **Your decomposition** does not perform attribution at all; it preserves the full interaction hierarchy before any redistribution, which is why it avoids many of the dependence ambiguities that motivate Shapley in the first place.
 
 ## Suggested follow-up prompts (unanswered in source)
 
-- Show a causal counterexample
-- Formalize the three-level hierarchy
-- Explain how to add causal assumptions
+-   Show a causal counterexample
+-   Formalize the three-level hierarchy
+-   Explain how to add causal assumptions

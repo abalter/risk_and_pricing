@@ -1,0 +1,3 @@
+Suppose model is missing terms?
+
+Suppose you need to leave out terms?

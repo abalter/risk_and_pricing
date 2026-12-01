@@ -1,0 +1,183 @@
+The purpose of this manuscript is to introduce base-anchored decomposition as the unique method that allows creating rating tables out of model terms. But we want to briefly discuss the relationship of base-anchored decomposition to other EML concepts that readers might be familiar with because they answer complementary questions.
+
+The more common decomposition is *functional ANOVA* and uses an averaging operator in the place of the baseline operator we are using in the base-anchored ANOVA discussed here.
+
+Both decompositions have the form $\Delta_i = \mathbb{I} - \mathbb{P}_i$, where $\mathbb{P}_i$ removes the dependence on $x_i$. They differ in how:
+
+averaging: $\mathbb{P}_i = \mathbb{A}_i$, the average over $x_i$ under a reference distribution, giving the functional ANOVA decomposition; anchoring: $\mathbb{P}_i = \mathbb{B}_i$, setting $x_i$ to its base level, giving the anchored decomposition.
+
+1.  $\mathbb{P}_i f$ does not depend on $x_i$;
+2.  $\mathbb{P}_i \mathbb{P}_i = \mathbb{P}_i$;
+3.  $\mathbb{P}_i$ and $\mathbb{P}_j$ commute.
+
+It is possible to translate back and forth between the two decompositions.
+
+One notable difference between base-anchored and functional ANOVA is that functional ANOVA decomposition only works if the variables are independent.
+
+$$\mathbb{E}_i \mathbb{E}_j = \mathbb{E}_{\{i,j\}} \quad \text{only if } x_i \text{ and } x_j \text{ are independent.}$$
+
+Meanwhile
+
+For setting to base, one at a time and jointly are always the same thing:
+
+$$\mathbb{B}_i \mathbb{B}_j = \mathbb{B}_{\{i,j\}} .$$
+
+Setting $x_1$ to $b_1$ and then $x_2$ to $b_2$ is setting the pair to $(b_1, b_2)$.
+
+The the two decompositions are linked by a simple identity. Write $g_S(x_S; \mathbf{b})$ to show the base cell explicitly. Since $\mathbb{E}_i$ is the exposure-weighted average of $\mathbb{B}_i$ over the choice of base level, and each variable's operator appears exactly once in $\mathbb{B}_{-S}\Delta_S$,
+
+$$ a_S(x_S) \;=\; \text{average of } g_S(x_S; \mathbf{b}) \text{ over base cells } \mathbf{b}, $$
+
+## Shapley values: one number per variable
+
+Rather than a table different sets of variables, Shapley values create a single number for each variable. That number draws information from each term in the model that contains that variable, and seeks to represent the individual contribution of that variable to the overall response. The kind of Shapley value that software computes by default in most settings is related to averages of the response over the book or mix $P(\mathbf{X})$ (see @sec-somesection). In fact, these Shapley values can be calculated directly from functional ANOVA terms:
+
+formula
+
+Like functional ANOVA terms, they require that the variables are independent and also carry information about the mix. An alterantive Shapley value called baseline SHAP or BSHAP can be calculated from base-anchored ANOVA terms
+
+formula
+
+Like the base-anchored ANOVA terms, they are not bothered by variable dependence, and depend only on the model $P(Y|\mathbf{X})$.
+
+In both cases Shapley is a second step applied after a decomposition into tables, and the step is the same: divide each ANOVAR term equally among its variables. It is not a third decomposition of the model. The step loses information, since the tables cannot be recovered from the Shapley values. Importantly, in the absence of interaction terms, the Shapley values and ANOVA terms are equal:
+
+$$
+\phi_i = \sum_{i \in [p]} g_i / 1 = g_i.
+$$
+
+# What question each answers
+
+-   **Base-anchored table** $g_S$: what does the plan charge for moving exactly these variables from their base levels to these levels, beyond what is already charged for moving fewer of them?
+-   **ANOVA term** $a_S$: averaged over the book, how does the prediction for these levels differ from the book average, beyond what lower-order terms explain? And how much of the variation in predictions across the book is associated with this set of variables?
+-   **Baseline Shapley** $\phi_i$: for this policy, how much of its difference from the base policy should be attributed to variable $i$?
+-   **Book-averaged Shapley** $\bar\phi_i$: for this policy, how much of its difference from the average policy should be attributed to variable $i$?
+
+## Why base-anchored for rating, and what Shapley adds
+
+A rating plan is a base rate and a set of tables that are neutral at base,
+
+give three requirements. Discuss in terms of them.
+
+which is the definition of the base-anchored decomposition. The ANOVA terms meet the transparency requirement and are looked up by their own variables, but they are neutral on average rather than at any level, the constant is not the rate of any policy, and every table changes when the mix changes. They are the natural tool for a different job: measuring how much each variable and interaction matters across a book.
+
+Baseline Shapley shares the base-anchored tables' independence from the book, and it has a property the tables lack: one factor per variable for each policy, multiplying exactly to the premium. That is useful for explaining a premium to a policyholder or an underwriter ("your premium is 1.31 times the base rate: 1.20 for territory, 1.15 for age, 0.95 for vehicle"), including for a model with many interactions. The equal split is a convention, but a well-motivated one: it is the only rule that satisfies a short list of fairness-type axioms [@sundararajan2020many].
+
+When interactions are present, $\phi_i$ depends on the whole policy and not on $x_i$ alone, so it cannot be tabulated by level of variable $i$, and Shapley values cannot be used for a rating plan.
+
+## Summary
+
+| Requirement | Base-anchored tables | ANOVA terms | Baseline Shapley | Book-averaged Shapley |
+|---------------|---------------|---------------|---------------|---------------|
+| Reproduces the model exactly | yes | yes | yes | yes |
+| Traceable to the model alone (plus a base cell) | yes | no, needs the book | yes | no, needs the book |
+| Looked up by its own variables alone | yes | yes | no | no |
+| Neutral at the base level | yes | no | yes | no |
+| Unchanged when the book mix changes | yes | no | yes | no |
+| One number per variable per policy | no | no | yes | yes |
+| Keeps interactions as separate objects | yes | yes | no | no |
+| Natural use | rating plan | importance of variables and interactions across a book | explaining one premium relative to base | explaining one prediction relative to average |
+
+
+
+
+
+
+---
+
+
+## Functional ANOVA: average instead of setting to base
+
+Define a different way of removing variable $i$: instead of setting it to base, average over it. Let $w_i(z)$ be the share of the book's exposure at level $z$ of variable $i$, and define
+
+$$ \mathbb{E}_i F(\mathbf{x}) \;=\; \sum_{z} w_i(z)\; F(\mathbf{x})\big|_{x_i = z} . $$
+
+$\mathbb{E}_i$ is linear, operators for different variables commute, and averaging twice is averaging once, so the theorem's proof goes through unchanged with $\mathbb{E}$ in place of $\mathbb{B}$. The result is the functional ANOVA (Hoeffding–Sobol) decomposition:
+
+$$ y(\mathbf{x}) = \sum_{S \subseteq [p]} a_S(x_S), \qquad a_S \;=\; \mathbb{E}_{-S} \prod_{i \in S} (\mathbb{I} - \mathbb{E}_i)\; y . $$
+
+The modularity property becomes $\mathbb{E}_i\, a_S = 0$ for $i \in S$: each term averages to zero over each of its own variables, where the base-anchored tables are zero at the base level of each of their own variables. The constant $a_\emptyset$ is the book-average prediction, where $g_\emptyset$ is the prediction at the base cell.
+
+|   | Base-anchored | Functional ANOVA |
+|------------------------|------------------------|------------------------|
+| "Remove variable $i$" means | set $x_i = b_i$ | average over $x_i$ |
+| Operator | $\mathbb{B}_i$ | $\mathbb{E}_i$ |
+| Constant term | $y(\mathbf{b})$, the base rate | book-average prediction |
+| Constraint on each term | zero when any own variable is at base | averages to zero over each own variable |
+| Inputs needed | model, base cell | model, book mix |
+| Changes when the book mix changes | no | yes |
+| Changes when the base cell changes | yes | no |
+| Reproduces the model exactly | yes | yes |
+| Model evaluations for one entry of $g_S$ or $a_S$ | $2^{|S|}$ | $2^{|S|}$ averages over the book |
+
+Two cautions about the ANOVA column.
+
+First, $\mathbb{E}_i$ as defined averages each variable using its own exposure shares, independently of the other variables. The averages are therefore taken over a "scrambled" book in which the variables have been made independent. When the variables are in fact independent in the book, the $a_S$ are uncorrelated with one another and the variance of the predictions splits into one piece per term, which is the basis of Sobol indices. When the variables are correlated, as rating variables always are, the decomposition still reproduces the model exactly, but the variance split does not hold for the actual book. Averaging conditionally on the other variables instead does not rescue it: conditional averages for different variables do not commute, so the construction above does not apply, and generalized versions have to impose their constraints another way [@hooker2007generalized].
+
+Second, the two decompositions are linked by a simple identity. Write $g_S(x_S; \mathbf{b})$ to show the base cell explicitly. Since $\mathbb{E}_i$ is the exposure-weighted average of $\mathbb{B}_i$ over the choice of base level, and each variable's operator appears exactly once in $\mathbb{B}_{-S}\Delta_S$,
+
+$$ a_S(x_S) \;=\; \text{average of } g_S(x_S; \mathbf{b}) \text{ over base cells } \mathbf{b}, $$
+
+with each variable's base level drawn independently according to its exposure shares. A functional ANOVA term is a base-anchored table averaged over every possible choice of base cell. Going the other way, a base-anchored table is the ANOVA term for a book that consists entirely of the base policy. For a fixed book, each set of terms can be computed from the other, using only terms of the same or higher order:
+
+$$ g_S = \sum_{T \supseteq S} \mathbb{B}_{T \smallsetminus S}\,\Delta_S\; a_T, \qquad a_S = \sum_{T \supseteq S} \mathbb{E}_{T \smallsetminus S} \prod_{i \in S} (\mathbb{I} - \mathbb{E}_i)\; g_T . $$
+
+<!-- NOTE: if instead you average g_S(x_S; b) over the ACTUAL policies in the book as base cells (no scrambling), you get \sum_{R \subseteq S} (-1)^{|S|-|R|} PD_R(x_R), the inclusion-exclusion of the partial dependence functions. That is the additive-scale version of your partial relativities, and it may be the cleanest statement of why averaged methods "drag the book along with the factor": they are base-anchored tables with the book used as the base. -->
+
+## Shapley values: one number per variable
+
+Shapley values answer a different kind of question. They do not produce a table for each set of variables. They produce one number per variable for one policy, and the numbers add up to the difference between that policy's prediction and a reference prediction. There are two kinds, corresponding to the two columns above.
+
+**Baseline Shapley.** The reference is the base policy. Variables that are "absent" are set to base. In terms of the base-anchored tables,
+
+$$ \phi_i(\mathbf{x}) \;=\; \sum_{S \ni i} \frac{g_S(x_S)}{|S|}, \qquad \sum_i \phi_i(\mathbf{x}) = y(\mathbf{x}) - y(\mathbf{b}) . $$
+
+Each table's entry for this policy is split equally among the variables in the table. For two variables, $\phi_1 = g_1 + \tfrac{1}{2} g_{12}$; for three, $\phi_1 = g_1 + \tfrac{1}{2}(g_{12} + g_{13}) + \tfrac{1}{3} g_{123}$. On the log scale this gives every policy an exact product of per-variable factors:
+
+$$ \frac{\mu(\mathbf{x})}{\mu(\mathbf{b})} \;=\; \prod_{i=1}^{p} e^{\phi_i(\mathbf{x})} . $$
+
+**Book-averaged Shapley.** The reference is the book-average prediction. Variables that are "absent" are averaged over the book. This is baseline Shapley averaged over base cells drawn from the book, and because the split is linear, it can be computed the same way from averaged tables. When the variables are independent in the book,
+
+$$ \bar\phi_i(\mathbf{x}) \;=\; \sum_{S \ni i} \frac{a_S(x_S)}{|S|}, \qquad \sum_i \bar\phi_i(\mathbf{x}) = y(\mathbf{x}) - a_\emptyset . $$
+
+This is the kind that SHAP software computes by default in most settings. A third variant averages the absent variables conditionally on the present ones; it depends on the correlations in the book as well as the mix, is not an average of baseline Shapley values, and can assign a nonzero value to a variable the model does not use [@sundararajan2020many].
+
+|                        | Baseline Shapley | Book-averaged Shapley |
+|------------------------|------------------------|------------------------|
+| Computed from | base-anchored tables $g_S$ | averaged tables $a_S$ |
+| Reference prediction | base policy | book average |
+| "Absent" variable is | set to base | averaged over the book |
+| Changes when the book mix changes | no | yes |
+| Changes when the base cell changes | yes | no |
+| Value for variable $i$ when $x_i = b_i$ | always zero | generally nonzero |
+| Sums to | $y(\mathbf{x}) - y(\mathbf{b})$ | $y(\mathbf{x}) - {}$book average |
+
+In both cases Shapley is a second step applied after a decomposition into tables, and the step is the same: divide each table's entry equally among its variables. It is not a third decomposition of the model. The step loses information, since the tables cannot be recovered from the Shapley values.
+
+## What question each answers
+
+-   **Base-anchored table** $g_S$: what does the plan charge for moving exactly these variables from their base levels to these levels, beyond what is already charged for moving fewer of them?
+-   **ANOVA term** $a_S$: averaged over the book, how does the prediction for these levels differ from the book average, beyond what lower-order terms explain? And how much of the variation in predictions across the book is associated with this set of variables?
+-   **Baseline Shapley** $\phi_i$: for this policy, how much of its difference from the base policy should be attributed to variable $i$?
+-   **Book-averaged Shapley** $\bar\phi_i$: for this policy, how much of its difference from the average policy should be attributed to variable $i$?
+
+## Why base-anchored for rating, and what Shapley adds
+
+A rating plan is a base rate and a set of tables that are neutral at base, which is the definition of the base-anchored decomposition. The ANOVA terms meet the transparency requirement and are looked up by their own variables, but they are neutral on average rather than at any level, the constant is not the rate of any policy, and every table changes when the mix changes. They are the natural tool for a different job: measuring how much each variable and interaction matters across a book.
+
+Baseline Shapley shares the base-anchored tables' independence from the book, and it has a property the tables lack: one factor per variable for each policy, multiplying exactly to the premium. That is useful for explaining a premium to a policyholder or an underwriter ("your premium is 1.31 times the base rate: 1.20 for territory, 1.15 for age, 0.95 for vehicle"), including for a model with many interactions. The equal split is a convention, but a well-motivated one: it is the only rule that satisfies a short list of fairness-type axioms [@sundararajan2020many].
+
+Shapley values do not, however, give a rating plan. When interactions are present, $\phi_i$ depends on the whole policy and not on $x_i$ alone, so it cannot be tabulated by level of variable $i$. A plan can be filed as tables $g_S$ and then explained, policy by policy, with $\phi_i$ computed from those same tables. With no interactions the two coincide: $\phi_i = g_i$.
+
+## Summary
+
+| Requirement | Base-anchored tables | ANOVA terms | Baseline Shapley | Book-averaged Shapley |
+|---------------|---------------|---------------|---------------|---------------|
+| Reproduces the model exactly | yes | yes | yes | yes |
+| Traceable to the model alone (plus a base cell) | yes | no, needs the book | yes | no, needs the book |
+| Looked up by its own variables alone | yes | yes | no | no |
+| Neutral at the base level | yes | no | yes | no |
+| Unchanged when the book mix changes | yes | no | yes | no |
+| One number per variable per policy | no | no | yes | yes |
+| Keeps interactions as separate objects | yes | yes | no | no |
+| Natural use | rating plan | importance of variables and interactions across a book | explaining one premium relative to base | explaining one prediction relative to average |

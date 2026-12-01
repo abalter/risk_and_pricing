@@ -1,0 +1,8 @@
+## Transportability and Independence from Mix
+It's worthwhile taking a moment to discuss the transportability requirement. One way to ink of the loss model underlying a rating plan is that the model gives us the distribution for the loss, $y$, conditioned on the rating variables, $x_i$: $P(Y | \mathbf{X})$. The joint distribution of losses and rating variables, $P(,\mathbf{X}Y) = P(Y|\mathbf{X})P(\mathbf{X})$, requires knowing the prior distribution $P(\mathbf{X})$, i.e. the mix. A rating table that is reliable and transportable should depend only on $P(Y|\mathbf{X})$ and not $P(Y,\mathbf{X})$. 
+
+We assume that losses are driven by some data generating process (DGP) that depends on the characteristics of the insured entity and policy holder---say the combination of house, owner, location or car and driver. If the marketing department begins targeting different customer bases, the mix, i.e. $P(\mathbf{X})$ would change, but the DGP, i.e. $P(Y|\mathbf{X})$ would not.
+
+Empirical relativities (cross ref to introduction) $R_i(v) = \bar{y}_i(v)/\bar{y}$ are implicitly tied to the book mix. So are partial relativities (formula and citation). Even if the observed losses are replaced by model predictions, both averages are taken over the records in the book, so the other variables enter with whatever distribution they have among policies at level $v$. The same is true of any table built by averaging the other variables, including partial dependence and Functional ANOVA. They include information about both the model and the mix.
+
+In contrast, the method we will discuss shortly depends only on the fitted model terms and the chosen base level for each variables.

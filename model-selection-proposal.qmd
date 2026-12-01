@@ -1,0 +1,34 @@
+The base-anchored decomposition (and rating tables derived using it) is unique for a given model and base level. To the extent that the model represents a DGP, the rating tables are unique for a given DGP. This suggests that properties of the base-anchored decomposition could be a useful tool for model selection.
+
+
+Equation ### shows how to calculate determine tables from the model output (predictions) and equation ### shows how they relate to the fitted model terms. However, it is possible to calculate them directly from the data. The value of the empirical table $\hat g_S$ for the variable set $S$ might offer information about 
+
+Alternatively, can compare fitted models. 
+
+
+Because the tables are unique, their sizes are properties of the model (and base cell) and can be compared across models. Some candidate uses:
+
+-   *Interaction strength.* Summarize each table by the spread of its factors, for example the largest $|g_S|$ or the exposure-weighted mean of $|g_S|$ across the book. A table whose factors all lie within, say, half a percent of 1 can be dropped with a known, bounded effect on every premium.
+-   *Complexity of the plan.* Count the tables that are not negligible, and their highest order. Between two models of similar predictive accuracy, the one that needs fewer and lower-order tables gives the simpler filing. This puts a GLM, a GAM, and a boosted model on a common scale.
+-   *Constrained fitting.* Limits on interaction order or on which variables may interact (available in most boosting libraries) translate directly into limits on which tables can be nonzero, so the fileable structure can be decided before fitting.
+
+These are the base-anchored counterparts of Sobol indices and of Friedman's $H$-statistic, which measure interaction strength from the averaged decomposition. Note that summarizing a table with exposure weights brings the book back in, for the summary only; the tables themselves remain independent of it.
+
+Both are worth doing, and they're really one diagnostic: a bootstrap distribution for each table, summarized per table (is it distinguishable from 1?) and per order (where does the magnitude fall off?). Five things will bite if you don't design around them.
+
+1. **The noise floor rises with order.** $\log g_S(x_S)$ is an alternating sum of $2^{|S|}$ log-predictions at corner cells, many of them thinly populated or off-support. So the empirical $|\log g_S|$ won't decay to zero; it plateaus or even grows with $|S|$. Plot magnitude against the bootstrap SE per order, not magnitude alone, and read the drop-off as the point where signal meets the floor.
+
+2. **Norms are biased upward.** A table is not a scalar, so you need a summary like RMS or max of $\log g_S$ over cells, and $\mathbb{E}\|\hat g\|^2 = \|g\|^2 + \operatorname{tr}\operatorname{Var}(\hat g)$. A percentile interval for a norm never covers 0. Either subtract the bootstrap variance, or use simultaneous cell-wise bands (max-$t$).
+
+3. **Test equivalence, not significance.** At your data sizes everything is "significant". The useful criterion is whether the whole band lies inside $\pm\delta$, e.g. $\delta = \log 1.01$, over cells with meaningful exposure. That is what "$\approx 0$" should mean.
+
+4. **The bootstrap sees the model class, not just the data.** You must refit on each resample, and a main-effects GLM gives $\log g_S \equiv 0$ for $|S| \ge 2$ in every replicate, with zero variance. The diagnostic only means something for a model that could have expressed the interaction (GBM, GAM with `ti` terms).
+
+5. **Only the top order is base-invariant.** If $g_S$ vanishes for every $|S| > k$, that holds for any base. But an individual lower-order table can be $\approx 1$ at one base and not another when a higher-order term contains $S$, which is your partial-overlap condition again. So "the order where it drops off" is a property of the model, while "this particular table is negligible" is a property of the model and the base.
+
+On weighting: the tables are book-free, but their materiality legitimately isn't. Exposure-weighted RMS of $\log g_S$ answers "does this matter for our premium," and max over cells answers "does this matter for anyone." I'd report both.
+
+Two additions:
+
+- **Prior work:** the drop-off order is the effective dimension in the superposition sense (Caflisch–Morokoff–Owen), and it has been worked out for anchored decompositions specifically (Kuo, Sloan, Wasilkowski and Woźniakowski, 2010). I'm citing these from recall, so verify them before they go in the paper.
+- **Complementary check:** holdout deviance of the plan truncated at order $k$, plotted against $k$. It measures the consequence directly, doesn't suffer the noise inflation, and pairs with your result that the $k$-way truncation is exact for policies with at most $k$ variables off base.

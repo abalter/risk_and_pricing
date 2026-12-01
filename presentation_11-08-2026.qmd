@@ -18,10 +18,10 @@ format:
 
 Actuarial principles for a rating variable:
 
-- **Accuracy**: the variable should measure cost differences.
-- **Homogeneity**: all members of a class should have the same expected cost.
-- **Reliability**: the relationship should be stable over time.
-- **Credibility**: groups should be large enough to permit measuring costs.
+-   **Accuracy**: the variable should measure cost differences.
+-   **Homogeneity**: all members of a class should have the same expected cost.
+-   **Reliability**: the relationship should be stable over time.
+-   **Credibility**: groups should be large enough to permit measuring costs.
 
 These principles did not originate in statute or insurance regulation. They emerged from the actuarial literature on risk classification and the practical problem of constructing rate classes that are both statistically defensible and administratively useful. The standard treatment of the criteria for evaluating rating variables is Werner and Modlin, *Basic Ratemaking*, Chapter 9.
 
@@ -42,8 +42,8 @@ Along the way, "minimum bias" methods were developed, which were ultimately foun
 
 ## Why Rating Tables
 
-- **Transparency.** Every number in the plan can be traced to specific predictions of the model.
-- **Modularity.** Each table can be read on its own.
+-   **Transparency.** Every number in the plan can be traced to specific predictions of the model.
+-   **Modularity.** Each table can be read on its own.
 
 These two words will become two precise requirements below.
 
@@ -54,7 +54,7 @@ These two words will become two precise requirements below.
 The principles are best viewed as actuarial design criteria rather than legal requirements.
 
 | Principle | Original concern |
-|---|---|
+|------------------------------------|------------------------------------|
 | Accuracy | Does the variable actually predict expected loss? |
 | Homogeneity | Are members within a class sufficiently similar? |
 | Credibility | Is there enough data to estimate costs reliably? |
@@ -62,19 +62,19 @@ The principles are best viewed as actuarial design criteria rather than legal re
 
 Regulators rarely use these four terms. They generally require that rates not be *excessive*, *inadequate*, or *unfairly discriminatory*.
 
-| Actuarial principle | Regulatory connection |
-|---|---|
-| Accuracy | Supports actuarially justified differences |
-| Homogeneity | Reduces unfair discrimination within a class |
-| Credibility | Prevents rates based on noise |
-| Reliability | Helps ensure prospective adequacy |
+| Actuarial principle | Regulatory connection                        |
+|---------------------|----------------------------------------------|
+| Accuracy            | Supports actuarially justified differences   |
+| Homogeneity         | Reduces unfair discrimination within a class |
+| Credibility         | Prevents rates based on noise                |
+| Reliability         | Helps ensure prospective adequacy            |
 
 ## Mathematical Requirements
 
 The rating plan must reproduce experience. Bailey and Simon's balance criterion asks that the plan reproduce actual losses in total for each level of each rating variable. That requirement has two components:
 
-1. **The model matches loss.** This is statistics: distribution, link, variable selection, validation. (A Poisson GLM with a log link reproduces total losses exactly within every level of every categorical variable in the model; other distributions and penalized fits do so approximately.)
-2. **The tables reproduce the model exactly.** This is algebra, and it is the subject of this talk.
+1.  **The model matches loss.** This is statistics: distribution, link, variable selection, validation. (A Poisson GLM with a log link reproduces total losses exactly within every level of every categorical variable in the model; other distributions and penalized fits do so approximately.)
+2.  **The tables reproduce the model exactly.** This is algebra, and it is the subject of this talk.
 
 If the tables reproduce the model and the model matches loss, then the tables match loss. We take the first as given and settle the second.
 
@@ -152,11 +152,11 @@ The cost of violating it is exact. Consider the policy $(v_1, \mathbf{b}_{-1})$:
 
 Given the model @eq-log-link-gam and a choice of base cell $\mathbf{b}$, can we build tables $r_T$ satisfying @eq-plan and Requirement 2 out of the model's terms $f_T$? The terms are not themselves the tables. But we can construct the tables from them, and the construction is unique. In what follows we:
 
-1. Give the construction.
-2. Show the tables it produces reproduce the model exactly.
-3. Show no other tables could.
-4. Show it reduces to the familiar GLM case, and say exactly when coefficients are factors.
-5. Say what this gives us.
+1.  Give the construction.
+2.  Show the tables it produces reproduce the model exactly.
+3.  Show no other tables could.
+4.  Show it reduces to the familiar GLM case, and say exactly when coefficients are factors.
+5.  Say what this gives us.
 
 # The Construction
 
@@ -190,51 +190,51 @@ For a set $S$ write $\mathbb{V}_S = \prod_{i \in S}\mathbb{V}_i$, $\mathbb{B}_S 
 
 **Properties.**
 
-1. *Linearity.* $\mathbb{V}_i(F + H) = \mathbb{V}_i F + \mathbb{V}_i H$, likewise $\mathbb{B}_i$, hence $\Delta_i(F + H) = \Delta_i F + \Delta_i H$.
+1.  *Linearity.* $\mathbb{V}_i(F + H) = \mathbb{V}_i F + \mathbb{V}_i H$, likewise $\mathbb{B}_i$, hence $\Delta_i(F + H) = \Delta_i F + \Delta_i H$.
 
-2. *Commutativity across variables.* Operators acting on different variables commute: $\mathbb{V}_i\mathbb{B}_j = \mathbb{B}_j\mathbb{V}_i$, $\Delta_i\Delta_j = \Delta_j\Delta_i$, and so on, for $i \neq j$.
+2.  *Commutativity across variables.* Operators acting on different variables commute: $\mathbb{V}_i\mathbb{B}_j = \mathbb{B}_j\mathbb{V}_i$, $\Delta_i\Delta_j = \Delta_j\Delta_i$, and so on, for $i \neq j$.
 
-3. *Pass-through.* If $F$ does not depend on $x_j$, setting $x_j$ changes nothing: $\mathbb{V}_j F = \mathbb{B}_j F = F$. Therefore
+3.  *Pass-through.* If $F$ does not depend on $x_j$, setting $x_j$ changes nothing: $\mathbb{V}_j F = \mathbb{B}_j F = F$. Therefore
 
-   $$
-   \Delta_j F = F - F = 0 \qquad \text{if } F \text{ does not depend on } x_j .
-   $$
+    $$
+    \Delta_j F = F - F = 0 \qquad \text{if } F \text{ does not depend on } x_j .
+    $$
 
-   In particular, $\Delta_j$ kills any term $f_T$ with $j \notin T$, and $\mathbb{B}_j$ leaves it alone.
+    In particular, $\Delta_j$ kills any term $f_T$ with $j \notin T$, and $\mathbb{B}_j$ leaves it alone.
 
-4. *First applied wins.* Composition is read right to left. When two operators act on the same variable, the first one applied fixes that variable's value, and the second finds no $x_i$ to act on:
+4.  *First applied wins.* Composition is read right to left. When two operators act on the same variable, the first one applied fixes that variable's value, and the second finds no $x_i$ to act on:
 
-   $$
-   \mathbb{V}_i\mathbb{V}_i = \mathbb{V}_i, \quad \mathbb{B}_i\mathbb{B}_i = \mathbb{B}_i, \quad \mathbb{V}_i\mathbb{B}_i = \mathbb{B}_i, \quad \mathbb{B}_i\mathbb{V}_i = \mathbb{V}_i .
-   $$
+    $$
+    \mathbb{V}_i\mathbb{V}_i = \mathbb{V}_i, \quad \mathbb{B}_i\mathbb{B}_i = \mathbb{B}_i, \quad \mathbb{V}_i\mathbb{B}_i = \mathbb{B}_i, \quad \mathbb{B}_i\mathbb{V}_i = \mathbb{V}_i .
+    $$
 
-   Consequently $\Delta_i\Delta_i = 0$; $\mathbb{B}_i\Delta_i = \mathbb{V}_i\Delta_i = \Delta_i$ (setting a variable after differencing it does nothing); and $\Delta_i\mathbb{B}_i = \Delta_i\mathbb{V}_i = 0$ (differencing a variable after setting it gives nothing to difference).
+    Consequently $\Delta_i\Delta_i = 0$; $\mathbb{B}_i\Delta_i = \mathbb{V}_i\Delta_i = \Delta_i$ (setting a variable after differencing it does nothing); and $\Delta_i\mathbb{B}_i = \Delta_i\mathbb{V}_i = 0$ (differencing a variable after setting it gives nothing to difference).
 
-5. *Requirement 2 in operator form.* "$g_T$ is zero whenever one of its own variables is at base" is exactly
+5.  *Requirement 2 in operator form.* "$g_T$ is zero whenever one of its own variables is at base" is exactly
 
-   $$
-   \mathbb{B}_i\, g_T = 0 \qquad \text{for every } i \in T .
-   $$
+    $$
+    \mathbb{B}_i\, g_T = 0 \qquad \text{for every } i \in T .
+    $$
 
-6. *An expansion identity, saved for later.* Substitute $\mathbb{V}_k = \mathbb{B}_k + \Delta_k$ into the product over all variables and multiply out:
+6.  *An expansion identity, saved for later.* Substitute $\mathbb{V}_k = \mathbb{B}_k + \Delta_k$ into the product over all variables and multiply out:
 
-   $$
-   \prod_{k=1}^{p} \mathbb{V}_k \;=\; \prod_{k=1}^{p} (\mathbb{B}_k + \Delta_k) \;=\; \sum_{S \subseteq [p]} \mathbb{B}_{-S}\,\Delta_S .
-   $$
+    $$
+    \prod_{k=1}^{p} \mathbb{V}_k \;=\; \prod_{k=1}^{p} (\mathbb{B}_k + \Delta_k) \;=\; \sum_{S \subseteq [p]} \mathbb{B}_{-S}\,\Delta_S .
+    $$
 
-   Each of the $2^p$ terms chooses $\mathbb{B}_k$ or $\Delta_k$ for every variable; $S$ is the set of variables that got $\Delta$, and the operators commute, so the term is $\mathbb{B}_{-S}\Delta_S$. The $S = \emptyset$ term is $\prod_k \mathbb{B}_k$. Moving it across,
+    Each of the $2^p$ terms chooses $\mathbb{B}_k$ or $\Delta_k$ for every variable; $S$ is the set of variables that got $\Delta$, and the operators commute, so the term is $\mathbb{B}_{-S}\Delta_S$. The $S = \emptyset$ term is $\prod_k \mathbb{B}_k$. Moving it across,
 
-   $$
-   \prod_k \mathbb{V}_k - \prod_k \mathbb{B}_k \;=\; \sum_{S \neq \emptyset} \mathbb{B}_{-S}\,\Delta_S .
-   $$ {#eq-expansion}
+    $$
+    \prod_k \mathbb{V}_k - \prod_k \mathbb{B}_k \;=\; \sum_{S \neq \emptyset} \mathbb{B}_{-S}\,\Delta_S .
+    $$ {#eq-expansion}
 
-   For $p = 2$: $\mathbb{V}_1\mathbb{V}_2 - \mathbb{B}_1\mathbb{B}_2 = \mathbb{B}_2\Delta_1 + \mathbb{B}_1\Delta_2 + \Delta_1\Delta_2$.
+    For $p = 2$: $\mathbb{V}_1\mathbb{V}_2 - \mathbb{B}_1\mathbb{B}_2 = \mathbb{B}_2\Delta_1 + \mathbb{B}_1\Delta_2 + \Delta_1\Delta_2$.
 
 ## Recipe
 
 To find $g_T$:
 
-**Step 1. Measure the change in the log rate when the variables in $T$ change from base to target.** Apply $\Delta_T$ to the whole model:
+**Step 1. Measure the change in the log rate when the variables in** $T$ change from base to target. Apply $\Delta_T$ to the whole model:
 
 $$
 \Delta_T \ln\mu(\mathbf{x}).
@@ -272,10 +272,10 @@ The recipe establishes existence. We now show that no other tables satisfy the r
 
 Suppose $\{g_T\}$ is any family of tables satisfying @eq-plan-log and Requirement 2. Apply $\mathbb{B}_{-S}\Delta_S$ to both sides of @eq-plan-log. On the right, go through the terms:
 
-- $\ln\mu(\mathbf{b})$ is a constant: killed by $\Delta_S$ (property 3).
-- $g_T$ with some variable of $S$ missing from $T$: killed by that $\Delta_i$ (property 3).
-- $g_T$ with all of $S$ and some extra variable $j \in T \setminus S$: $\mathbb{B}_j$ is a factor of $\mathbb{B}_{-S}$, commutes past $\Delta_S$ (property 2), and kills $g_T$ (property 5).
-- $g_T$ with $T = S$: $\mathbb{B}_{-S}$ passes through (property 3). Expand $\Delta_S = \prod_{i \in S}(\mathbb{V}_i - \mathbb{B}_i)$; every term containing some $\mathbb{B}_i$, $i \in S$, kills $g_S$ (property 5), leaving $\mathbb{V}_S\, g_S = g_S(\mathbf{v}_S)$.
+-   $\ln\mu(\mathbf{b})$ is a constant: killed by $\Delta_S$ (property 3).
+-   $g_T$ with some variable of $S$ missing from $T$: killed by that $\Delta_i$ (property 3).
+-   $g_T$ with all of $S$ and some extra variable $j \in T \setminus S$: $\mathbb{B}_j$ is a factor of $\mathbb{B}_{-S}$, commutes past $\Delta_S$ (property 2), and kills $g_T$ (property 5).
+-   $g_T$ with $T = S$: $\mathbb{B}_{-S}$ passes through (property 3). Expand $\Delta_S = \prod_{i \in S}(\mathbb{V}_i - \mathbb{B}_i)$; every term containing some $\mathbb{B}_i$, $i \in S$, kills $g_S$ (property 5), leaving $\mathbb{V}_S\, g_S = g_S(\mathbf{v}_S)$.
 
 So $\mathbb{B}_{-S}\Delta_S$ applied to the right side returns $g_S(\mathbf{v}_S)$ alone, and applied to the left side returns $\mathbb{B}_{-S}\Delta_S\ln\mu$. Any tables satisfying the requirements are the recipe's tables. The construction is unique.
 
@@ -323,9 +323,9 @@ and they add to $\beta_1(v_1 - b_1) + \beta_2(v_2 - b_2) + \beta_{12}(v_1 v_2 - 
 
 Now the codings, which are just choices of $\mathbf{b}$ and $\mathbf{v}$.
 
-- **Treatment (dummy) coding, base at the reference cell.** Each $x$ is $0$ at the reference level and $1$ otherwise, so $\mathbf{b} = (0, 0)$ and $\mathbf{v} = (1, 1)$. The tables are $e^{\beta_1}$, $e^{\beta_2}$, $e^{\beta_{12}}$, and the base rate is $e^{\beta_0}$. The coefficients are the factors. This is the familiar case, and the only one in the textbooks.
-- **Sum (effect) coding, base at a level.** Each $x$ is $\pm 1$, so $\mathbf{b} = (-1, -1)$ and $\mathbf{v} = (1, 1)$. The tables are $e^{2(\beta_1 - \beta_{12})}$, $e^{2(\beta_2 - \beta_{12})}$, $e^{4\beta_{12}}$. They price every cell correctly, and they are not the coefficients: $\beta_1$ is the slope at $x_2 = 0$, which under this coding is the grand mean, not a cell.
-- **Continuous predictors, base at a chosen point.** The tables are the general formulas above: the one-way factor is $e^{\beta_1 + \beta_{12} b_2}$ per unit of $x_1$, compounded over the distance $v_1 - b_1$. It is $e^{\beta_1}$ per unit only when $b_2 = 0$.
+-   **Treatment (dummy) coding, base at the reference cell.** Each $x$ is $0$ at the reference level and $1$ otherwise, so $\mathbf{b} = (0, 0)$ and $\mathbf{v} = (1, 1)$. The tables are $e^{\beta_1}$, $e^{\beta_2}$, $e^{\beta_{12}}$, and the base rate is $e^{\beta_0}$. The coefficients are the factors. This is the familiar case, and the only one in the textbooks.
+-   **Sum (effect) coding, base at a level.** Each $x$ is $\pm 1$, so $\mathbf{b} = (-1, -1)$ and $\mathbf{v} = (1, 1)$. The tables are $e^{2(\beta_1 - \beta_{12})}$, $e^{2(\beta_2 - \beta_{12})}$, $e^{4\beta_{12}}$. They price every cell correctly, and they are not the coefficients: $\beta_1$ is the slope at $x_2 = 0$, which under this coding is the grand mean, not a cell.
+-   **Continuous predictors, base at a chosen point.** The tables are the general formulas above: the one-way factor is $e^{\beta_1 + \beta_{12} b_2}$ per unit of $x_1$, compounded over the distance $v_1 - b_1$. It is $e^{\beta_1}$ per unit only when $b_2 = 0$.
 
 The general rule, for a GLM written as a sum of product terms $\ln\mu = \sum_T \beta_T \prod_{i \in T} x_i$: applying @eq-recipe-terms,
 
@@ -341,13 +341,13 @@ With no interactions the bracket is just $\beta_S$ at any base, and the only eff
 
 # What This Gives Us
 
-1. **Exact, fileable tables from any model with declared interaction structure.** The recipe never used the form of $\ln\mu$. A GAM with tensor-product smooths, a boosted model fit under interaction constraints, or depth-limited trees all have a known maximum interaction order $d$, and every table of order above $d$ is identically zero. The plan is the base rate times one table per nonzero $S$, reproducing the model at every cell, built from predictions alone.
+1.  **Exact, fileable tables from any model with declared interaction structure.** The recipe never used the form of $\ln\mu$. A GAM with tensor-product smooths, a boosted model fit under interaction constraints, or depth-limited trees all have a known maximum interaction order $d$, and every table of order above $d$ is identically zero. The plan is the base rate times one table per nonzero $S$, reproducing the model at every cell, built from predictions alone.
 
-2. **An audit of existing GLM tables.** Wherever a continuous variable, or a factor under any coding but treatment, sits inside an interaction and its base is not the coding's zero, reading coefficients as factors misstates the one-way table by the omitted $\beta_{12} b_2$ piece. The recipe says what the table should be.
+2.  **An audit of existing GLM tables.** Wherever a continuous variable, or a factor under any coding but treatment, sits inside an interaction and its base is not the coding's zero, reading coefficients as factors misstates the one-way table by the omitted $\beta_{12} b_2$ piece. The recipe says what the table should be.
 
-3. **A diagnostic.** The recipe can be applied to anything that can be evaluated at a cell, not only to the fitted model. Apply it to the raw cross-classified cell means, where the book has the data, for subsets the model has no term for. If the model is right, those tables should be near $1$; a table that is not is a direct sign of an interaction the model is missing. (The converse is also fine: the rating tables themselves may include cells that do not occur in the book, so long as the model supports them and they could occur.)
+3.  **A diagnostic.** The recipe can be applied to anything that can be evaluated at a cell, not only to the fitted model. Apply it to the raw cross-classified cell means, where the book has the data, for subsets the model has no term for. If the model is right, those tables should be near $1$; a table that is not is a direct sign of an interaction the model is missing. (The converse is also fine: the rating tables themselves may include cells that do not occur in the book, so long as the model supports them and they could occur.)
 
-4. **Nothing here averages over the book.** The one-way relativity at the start of this talk moves when the mix of the book moves, even when the model does not. Every entry here is a signed sum of predictions at fixed cells, and cannot. That is what makes the tables a property of the model rather than of a particular year's book.
+4.  **Nothing here averages over the book.** The one-way relativity at the start of this talk moves when the mix of the book moves, even when the model does not. Every entry here is a signed sum of predictions at fixed cells, and cannot. That is what makes the tables a property of the model rather than of a particular year's book.
 
 # Note: Relation to Contrasts and ANOVA
 

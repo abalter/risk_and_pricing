@@ -1,0 +1,46 @@
+# Conclusion
+
+Fileable, table-based rating plans are central to insurance pricing. We stated what such a plan requires: one table for each set of variables, each taking the neutral value at the base level, which together reproduce the model. We proved that for any model and any base cell exactly one set of tables meets these requirements. The tables are given by the anchored decomposition, and are computed from the model's predictions with the remaining variables set to base. They therefore depend only on the model and the base cell, and not on the book of business.
+
+When the model is a sum of terms on the scale of the tables, as for a log-link GLM or GAM, the only non-trivial tables are those for sets of variables contained in a term, so the structure of the rating plan follows from the structure of the model. GLM coefficients under treatment coding with the reference level at the base level are a special case; for other codings, and for other model classes, the same tables follow from the fitted model by an explicit formula.
+
+The decomposition itself is known in numerical analysis, and special cases appear in the standard ratemaking references. Our contribution is to identify the requirements that select it for rating, and to show how it differs from averaged quantities such as the functional ANOVA decomposition, partial dependence and Shapley values, which answer different questions and depend on the book.
+
+The result has limits. The tables are exact for any model but are few only where the model has additive structure; they depend on the choice of base cell and are reliable only where the model is supported; and we take the fitted model as given, leaving the uncertainty of the table entries for later work. We also outlined how the tables might serve as a diagnostic in model selection, and how models might be fitted directly in anchored form so that their terms are the rating tables.
+
+
+
+The draft covers what was done but leaves out the three things a reader most needs to take away: what the result buys them, where it stops, and what's already known. Here's what I'd add, then a few fixes to what's there.
+
+## Worth adding
+
+**The consequences, not just the theorem**
+
+- **Book-free.** The tables depend only on the model and the base cell. This is the headline practical property and the contrast with averaged relativities, and it isn't in the conclusion at all.
+- **Which tables exist.** A table is non-trivial only for sets of variables contained in a model term, so the size of the rating plan is read off the model's structure.
+- **The recipe.** The tables come from predictions on constructed rows, so the method needs nothing but `predict()`. One sentence of "how" makes the result feel usable.
+- **Beyond the special case.** You say treatment-coded GLM coefficients are a special case; add that when the coding doesn't match the base cell, the tables still follow from the existing fit by an explicit formula, with no refitting.
+
+**Limits, stated by you before a reviewer states them**
+
+- The tables are exact for any model, but they are few only on the scale where the model is a sum of terms. A model with no such structure can have a non-trivial table for every subset.
+- The tables depend on the choice of base cell, and they are only as reliable as the model is near it. Entries in unsupported cells report the model's assumptions.
+- The paper treats the fitted model as given. Uncertainty in the table entries, credibility, and judgmental adjustments such as capping are outside its scope.
+
+**Relation to prior work**
+
+- The decomposition is the anchored decomposition of numerical analysis, and standard ratemaking references contain special cases. The contribution is the requirements that single it out for rating, the uniqueness result in that setting, and the general treatment across model classes.
+
+**Where it goes next**
+
+- Fitting models already in anchored form (point-constrained smooths, constrained trees), so that fitted terms are the tables and their standard errors apply directly.
+- Simulation of an incompletely specified model, which you've planned.
+- The model-selection proposal, with its caveats.
+
+## Fixes to the current text
+
+- **"Base-anchored ANOVA."** As we settled yesterday, ANOVA will be read as the averaged version. Use "the anchored decomposition" (or "base-anchored decomposition"), and "functional ANOVA" only for the averaged one.
+- **"Proved the existence of a unique way to calculate."** The theorem is that the tables exist and are unique; "a unique way to calculate" undersells it and isn't quite the claim.
+- **"Meets the stated requirements"** is redundant after saying it's the unique solution to them.
+- **"0-based 'treatment' coding."** Say what the condition is: treatment coding with the reference level at the base level.
+- **Tense.** It moves between "offer", "proved", "discussed", "position", "showed", "discuss". Pick past or present throughout.

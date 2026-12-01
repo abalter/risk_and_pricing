@@ -1,0 +1,107 @@
+$$
+g_S(x_S) = \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) = \sum_{T \in \mathcal{T},\; T \supseteq S} \; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R}).
+$$
+
+$$
+f_T(x_T) = \beta_T \prod_{i \in T} x_i .
+$$
+
+$$
+f_T(x_R, b_{T \smallsetminus R}) = \beta_T \prod_{i \in R} x_i \prod_{j \in T \smallsetminus R} b_j .
+$$
+
+In treatment coding, every $b_i = 0$. Therefore $\prod_{j \in T \smallsetminus R} b_j = $ unless $T \setminus R = \emtpyset$, i.e. $R = T \implies R = S = T$. In this special case,
+
+$$
+g_S = f_S = \beta_S \prod_{i \in S} x_i
+$$
+
+the standard ratemaking references use reference-level coding throughout and do not present alternatives.
+
+This is why the custom of using the fitted terms from a GLM with treatment coding as rating factors works. And it also offers an explanation as to why alternative codings or "contrasts" are not discussed in the insurance literature the way they are in, say, social science or epidemiology. Setting the base level to 0 in the design matrix, sometimes known as "treatment coding", is the _only_ coding (or contrast) that allows the GLM coefficients to work as rating factors.
+
+Werner and Modlin (2016, Ch. 10) introduce the base level as the level to which parameter estimates are expressed relative, note that its differential is therefore 1.00, and recommend choosing a level with large exposure. This is sufficient for the case they treat, categorical main effects in a multiplicative model, where the base level is automatically the reference level of the model's coding. The text does not state that condition, nor what replaces it for continuous variates or interactions. Its footnote 35 treats "all other variables being constant" and "all other variables at the base level" as equivalent, which holds only in the absence of interactions.
+
+The construction is implicit in standard practice. For treatment-coded factors, the base level is the level with no parameter, so its factor is 1 and the intercept is the prediction at the base cell [Anderson et al., paras 1.122–1.130; Goldburd et al., Section 2.4]. For two interacting factors, the "marginal" form of the interaction, main-effect tables plus an interaction table that is blank in the base row and column, reproduces the full two-way table [Anderson et al., paras 2.80–2.83]. For a continuous variable in an interaction, dividing by the base value before fitting makes the main-effect coefficient the relativity at base [Goldburd et al., Section 5.6]. Each of these is an instance of one requirement: a term can serve as a rating table when it takes the neutral value whenever any of its variables is at base. We state that requirement in general, show that it determines the tables uniquely for any model and any base cell, and give the tables explicitly when the fitted terms do not satisfy it.
+
+What this means for the paper
+
+You can't say the literature omits the connection. You can say something narrower that is still true, as far as these three sources go:
+
+They give the condition by example, not as a general statement. Treatment-coded factors in one source, log-variates divided by base in another, a two-factor marginal interaction table in the third. None states the condition for an arbitrary term, coding or model.
+No formula when the condition fails. Goldburd's remedy is to refit with recoded variables. Your result gives the tables from the existing fit, with the explicit adjusted coefficient $\sum_{T \supseteq S} \beta_T \prod_{j \in T \smallsetminus S} b_j$.
+No uniqueness. None says the base-anchored tables are the only modular ones.
+Nothing beyond GLMs, or on why averaged relativities depend on the book.
+
+Goldburd p58-61. Work through the example.
+
+Agreed, and the safe version is narrower still. In the four ratemaking references you've given me (both Werner–Modlin editions, the Practitioner's Guide, Goldburd et al.), a text search finds no mention of sum-to-zero, Helmert, effect or deviation coding; "contrast" only appears in its everyday sense. So what you can support is: *the standard ratemaking references use reference-level coding throughout and do not present alternatives*. I'd say that, and not make a claim about the insurance literature as a whole, or about why.
+
+On the rest of the statement: the conclusion is right, but three points need tightening.
+
+**1. "In treatment coding, every $b_i = 0$" needs two more conditions.**
+
+- The base level chosen for the rating plan must be the coding's reference level. Treatment coding with sedan as reference and van as base does not give $b = 0$.
+- Coding only applies to factors. For a numeric variate, $b_i = 0$ means the covariate is measured from its base value, as in Goldburd's $\log(\text{AOI}/200{,}000)$.
+
+**2. "Setting the base level to 0 in the design matrix" is broader than treatment coding.**
+
+There are two different properties, and they have different conditions:
+
+- **The fitted term is the rating table** ($g_S = f_S$). This needs only that the base level's row of the coding matrix is all zeros. Other codings satisfy that. The Practitioner's Guide appendix has one: a series of binary factors "is age less than 18?", "less than 19?", …, with age 40 as base.
+- **Each coefficient is a table entry** (one coefficient per level, exponentiate and file). This needs the base row to be zero *and* every other level's row to pick out exactly one coefficient. That is treatment coding with the reference at base.
+
+In the binary-factor example the term is anchored, but each coefficient is an increment between adjacent ages, so a table entry is a sum of several coefficients. So your "only" is true for the second property and false for the first. Since "coefficients work as rating factors" is the second property, the claim stands once it's worded that way.
+
+**3. The causal sentence should be softened.**
+
+"Offers an explanation as to why" asserts a historical reason you can't document. "Is consistent with" or "may be one reason" makes the same point without the exposure.
+
+**A revised version**
+
+Suppose every factor is treatment coded with its reference level at the base level, and every numeric variable is measured from its base value. Then every $b_i = 0$, so $\prod_{j \in T \smallsetminus R} b_j = 0$ unless $T \smallsetminus R = \emptyset$, that is, unless $R = T$, which with $R \subseteq S \subseteq T$ forces $R = S = T$. In this case
+
+$$
+g_S = f_S = \beta_S \prod_{i \in S} x_i .
+$$
+
+This is why the custom of reading rating factors directly from the coefficients of such a GLM works. It is also the only coding for which it works: a coefficient is a table entry for its level exactly when the base level's row of the coding matrix is zero and each other level's row selects a single coefficient, which is treatment coding with the reference at base. The standard ratemaking references use this coding throughout [citations], which is consistent with that requirement, though they do not state it.
+
+Also two typos in your draft: the product is missing its "$= 0$", and `\emtpyset` should be `\emptyset`.
+
+
+
+---
+
+
+## GLM as a special case
+
+Take two variables and one interaction, with a general base $\mathbf{b} = (b_1, b_2)$ and a policy $\mathbf{x} = (x_1, x_2)$:
+
+$$ y(x_1, x_2) = \ln\mu(x_1, x_2) = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \beta_{12}\,x_1 x_2 . $$
+
+Step 1 of the recipe (@sec-operators) differences the focal variable: $\Delta_1 y = (\beta_1 + \beta_{12}x_2)(x_1 - b_1)$, still a function of $x_2$. Step 2 sets $x_2 = b_2$. Evaluated at the policy $\mathbf{x}$, the three tables are
+
+$$ g_1 = (\beta_1 + \beta_{12}\,b_2)(x_1 - b_1), \qquad g_2 = (\beta_2 + \beta_{12}\,b_1)(x_2 - b_2), \qquad g_{12} = \beta_{12}\,(x_1 - b_1)(x_2 - b_2), $$
+
+and they add to $\beta_1(x_1 - b_1) + \beta_2(x_2 - b_2) + \beta_{12}(x_1 x_2 - b_1 b_2) = y(\mathbf{x}) - y(\mathbf{b})$, as they must. The base rate is $e^{\beta_0 + \beta_1 b_1 + \beta_2 b_2 + \beta_{12} b_1 b_2}$ and the factors are $r_1 = e^{g_1}$, $r_2 = e^{g_2}$, $r_{12} = e^{g_{12}}$.
+
+Now the codings, which are just choices of $\mathbf{b}$ and $\mathbf{x}$.
+
+**Treatment (dummy) coding, base at the reference cell.** Each $x$ is $0$ at the reference level and $1$ otherwise, so $\mathbf{b} = (0, 0)$ and $\mathbf{x} = (1, 1)$. The tables are $e^{\beta_1}$, $e^{\beta_2}$, $e^{\beta_{12}}$, and the base rate is $e^{\beta_0}$. The coefficients are the factors. This is the familiar case, and the only one in the textbooks.
+
+**Sum (effect) coding, base at a level.** Each $x$ is $\pm 1$, so $\mathbf{b} = (-1, -1)$ and $\mathbf{x} = (1, 1)$. The tables are $e^{2(\beta_1 - \beta_{12})}$, $e^{2(\beta_2 - \beta_{12})}$, $e^{4\beta_{12}}$. They price every cell correctly, and they are not the coefficients: $\beta_1$ is the slope at $x_2 = 0$, which under this coding is the grand mean, not a cell.
+
+**Continuous predictors, base at a chosen point.** The tables are the general formulas above: the one-way factor is $e^{\beta_1 + \beta_{12} b_2}$ per unit of $x_1$, compounded over the distance $x_1 - b_1$. It is $e^{\beta_1}$ per unit only when $b_2 = 0$.
+
+The general rule, for a GLM written as a sum of product terms $y = \sum_{T \in \mathcal{T}} \beta_T \prod_{i \in T} x_i$: applying @eq-recipe-terms, <!-- what is my point here? Better notaiton and explanation? -->
+
+$$ g_S(\mathbf{x}_S) \;=\; \Big(\sum_{T \supseteq S} \beta_T \prod_{j \in T \smallsetminus S} b_j\Big)\prod_{i \in S}(x_i - b_i) , $$
+
+because $\Delta_i$ turns each $x_i$ with $i \in S$ into $x_i - b_i$ and $\mathbb{B}_j$ turns each remaining $x_j$ into $b_j$. The bracket is the coefficient of the same model rewritten in coordinates centered at $\mathbf{b}$. So:
+
+> A GLM coefficient $\beta_S$ is the per-unit log rating factor for table $S$ whenever every higher term $T \supsetneq S$ in the model has at least one of its extra variables (those in $T \smallsetminus S$) based at the value the coding assigns to zero. Treatment coding based at the reference cell satisfies this for every coefficient at once, because its zero is a cell. For any other coding, or for a continuous variable inside an interaction with its base anywhere but zero, the one-way factor is $\beta_S$ plus a base-weighted share of every interaction coefficient above it.
+
+<!-- FIXED: the draft said "exactly when every variable in a term strictly containing its own is based at ... zero". Two problems. (a) "every variable" is stronger than needed: the product over T \ S vanishes as soon as ONE of those b_j is zero. (b) "exactly when" claims necessity, but the bracket can also equal beta_S by cancellation among several interaction terms. The condition is sufficient, and necessary only barring such cancellations. I also added "per-unit", since the table entry is beta_S times the product of (x_i - b_i). -->
+
+With no interactions the bracket is just $\beta_S$ at any base, and the only effect of the coding is scale. The entire base-dependence of the per-unit main-effect factors is caused by interaction terms and nothing else.

@@ -10,10 +10,7 @@ The deeper reason is that you are defining $g_T$ as a pure interaction departure
 
 For example, for a two-way table $g_{12}$:
 
-$g_{12}(v_1, v_2)$ is supposed to measure what happens when both variables depart from base together.
-If $v_2 = b_2$, then there is no joint departure.
-Whatever remains is attributable solely to $x_1$.
-Therefore it belongs in $g_1$, not $g_{12}$.
+$g_{12}(v_1, v_2)$ is supposed to measure what happens when both variables depart from base together. If $v_2 = b_2$, then there is no joint departure. Whatever remains is attributable solely to $x_1$. Therefore it belongs in $g_1$, not $g_{12}$.
 
 In other words:
 
@@ -54,15 +51,13 @@ whenever any member of $T$ is at base is precisely what anchors the decompositio
 
 Personally I'd rewrite the motivation section around that:
 
-Exact reproduction of the model.
-Interpretability: each table measures only incremental departures involving its own variables.
-Uniqueness: without Requirement 2, effects can be moved freely between tables.
+Exact reproduction of the model. Interpretability: each table measures only incremental departures involving its own variables. Uniqueness: without Requirement 2, effects can be moved freely between tables.
 
 Then Requirement 2 stops looking like an actuarial convention and starts looking like the mathematical condition that identifies a unique decomposition.
 
 A few other manuscript-level comments:
 
-1. Lead with the theorem
+1.  Lead with the theorem
 
 Right now the paper spends many pages before the reader learns what the result actually is.
 
@@ -70,8 +65,7 @@ I'd move something like this near the beginning:
 
 Main theorem. For a chosen base cell $\mathbf{b}$, there exists a unique family of tables $\{r_T\}$ satisfying:
 
-Exact reproduction of the model.
-$r_T = 1$ whenever any variable in $T$ is at base.
+Exact reproduction of the model. $r_T = 1$ whenever any variable in $T$ is at base.
 
 The tables are
 
@@ -81,7 +75,7 @@ $$
 
 Then prove it.
 
-2. The manuscript is really about Möbius inversion
+2.  The manuscript is really about Möbius inversion
 
 You never quite say this.
 
@@ -99,7 +93,7 @@ The uniqueness proof is also a Möbius inversion argument.
 
 I'd probably acknowledge that explicitly in either the introduction or discussion.
 
-3. Tighten the "Transparency" claim
+3.  Tighten the "Transparency" claim
 
 This sentence:
 
@@ -115,7 +109,7 @@ Whether a state regulator would view a 6-way interaction table derived from a gr
 
 I'd separate those claims.
 
-4. The diagnostic section needs more defense
+4.  The diagnostic section needs more defense
 
 You write:
 
@@ -125,21 +119,17 @@ That's true intuitively, but it's one of the few places where you make a statist
 
 I'd either:
 
-expand it substantially, or
-cut it.
+expand it substantially, or cut it.
 
 Right now it's a teaser inside an otherwise very rigorous algebraic paper.
 
-5. I'd rename Requirement 2
+5.  I'd rename Requirement 2
 
 "Modularity" sounds software-engineering-ish.
 
 The property you're imposing is closer to:
 
-Interaction purity
-Hierarchical attribution
-Incremental-effect principle
-Anchored interaction principle
+Interaction purity Hierarchical attribution Incremental-effect principle Anchored interaction principle
 
 Something that emphasizes that $g_T$ measures only the effect that remains after all lower-order effects have already been accounted for.
 
@@ -155,16 +145,7 @@ Primarily combinatorics, specifically algebraic combinatorics and incidence alge
 
 Historically, the path is roughly:
 
-Inclusion-exclusion
-        ↓
-Möbius function in number theory
-        ↓
-Posets and lattices
-        ↓
-Möbius inversion on arbitrary posets
-        ↓
-Algebraic combinatorics
-
+Inclusion-exclusion ↓ Möbius function in number theory ↓ Posets and lattices ↓ Möbius inversion on arbitrary posets ↓ Algebraic combinatorics
 
 The Boolean lattice of subsets is the canonical first example.
 
@@ -178,12 +159,7 @@ How can we recover "pure" contributions from cumulative contributions?
 
 That question appears everywhere:
 
-inclusion-exclusion
-ANOVA decomposition
-interaction effects
-Shapley values
-finite differences
-your rating-table decomposition
+inclusion-exclusion ANOVA decomposition interaction effects Shapley values finite differences your rating-table decomposition
 
 These are all close relatives.
 
@@ -195,9 +171,7 @@ Richard Stanley, Enumerative Combinatorics, Volume 1
 
 Chapters:
 
-Posets
-Möbius Functions
-Incidence Algebras
+Posets Möbius Functions Incidence Algebras
 
 Stanley is essentially the standard reference.
 
@@ -299,25 +273,18 @@ A surprising connection
 
 If you eventually learn ANOVA deeply, you'll notice:
 
-Classical ANOVA: average over other variables.
-Partial dependence: average over other variables.
-Your method: fix other variables at baseline.
+Classical ANOVA: average over other variables. Partial dependence: average over other variables. Your method: fix other variables at baseline.
 
 Mathematically these are all projections onto subset-indexed components.
 
 The choice differs only in the operator used on the variables outside $S$:
 
-averaging operator
-conditional expectation operator
-baseline-evaluation operator
+averaging operator conditional expectation operator baseline-evaluation operator
 
 The Möbius inversion structure underneath is the same.
 
 That's why your construction feels simultaneously like:
 
-contrasts,
-finite differences,
-ANOVA,
-interaction decomposition,
+contrasts, finite differences, ANOVA, interaction decomposition,
 
 because all of them are manifestations of the same combinatorial object: functions on the Boolean lattice of subsets.
