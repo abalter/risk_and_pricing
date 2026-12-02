@@ -59,27 +59,9 @@ This paper asks the question the other way around. Instead of explaining individ
 
 The decomposition is the anchored decomposition of numerical analysis, and standard ratemaking references contain special cases. The contribution is the requirements that single it out for rating, the uniqueness result in that setting, and the general treatment across model classes.
 
-## Model form
+# What Makes a Rating Plan
 
-Suppose we have a loss model of the form
-
-$$
-y(\mathbf{x}) = f_0 + \sum_i f_i(x_i) + \sum_{i<j} f_{ij}(x_i, x_j) + \sum_{i<j<k} f_{ijk}(x_i, x_j, x_k) + \cdots
-= \sum_{T \in \mathcal{T}} f_T(x_T)
-$$
-
-where $\mathcal{T}$ is the collection of variable sets that appear as terms in the model, with the constant written as $f_\emptyset = f_0$.
-
-We will assume that this is the "best" model we can construct given our data, fit metrics, and any other constraints. In general, the functions $f_T$ will not work as rating tables primarily because of modularity concerns:
-
-1.  They may not be registered to the base level.
-2.  They may not "move" independently of each other, meaning that the rating information for a set of variables $S$ is not completely contained within the term $f_S$.
-
-For the purpose of discussing the second requirement, we will now define a rating plan more rigorously.
-
-# Rating Plans
-
-A table-based rating plan consists of a set of tables (with a rating factor being simply a one-dimensional table), each of which represents the risk relative to a base level from an individual segment of the risk variables. The total risk for a policy is determined by multiplying (or adding) the risk from each segment as indexed by the values of the risk variables in that policy.
+A table-based rating plan consists of a set of tables (with a rating factor being simply a one-dimensional table), each of which represents the risk relative to a base level from for an individual segment of the risk variables. The total risk for a policy is determined by multiplying (or adding) the risk from each segment as indexed by the values of the risk variables in that policy.
 
 The product (or sum) must also include a base rate $r_0$, applying to a base cell $\mathbf{b} = (b_1, \dots, b_p)$ that we choose on principles we decide. It often makes sense to choose a base value that is highly representative of the book as a whole, so that the base cell is as close to being a "typical" policy as possible. Alternatively, a variable may have a natural 0 point. The base rate is the model's prediction at the base cell, up to an overall level adjustment:
 
@@ -87,65 +69,101 @@ $$ r_0 = \mu(\mathbf{b}) \times (\text{level adjustment}). $$
 
 The level adjustment is set by the overall rate indication and absorbs the off-balance; the tables are unaffected by it, so we drop it from here on.
 
-<!-- NOTE: the most common value of each variable need not be the most common policy (the modal cell can differ from the cell of modal levels, and can even be empty). Suggest "so that the base cell is a typical policy." -->
-
 The plan then needs tables for variables and for combinations of variables, so that for any policy with cell $\mathbf{x} = (x_1, \dots, x_p)$,
 
 $$
 \mu(\mathbf{x}) \;=\; r_0 \times \prod_i r_i(x_i) \times \prod_{i<j} r_{ij}(x_i, x_j) \times \prod_{i<j<k} r_{ijk}(x_i, x_j, x_k) \times \cdots = \mu(\mathbf{b}) \times \prod_{S \neq \emptyset} r_S(\mathbf{x}_S)
 $$
 
-Here, $r_0 = \mu(\mathbf{b})$ is the base rate, and $r_S$ is the $|S|$-way rating table for the variable set $S$: a table with $|S|$ columns giving the levels of the variables in $S$ and one column giving the rating factor, one row per cell $\mathbf{x}_S$. A rating factor is one entry $r_S(\mathbf{x}_S)$. The plan is the base rate together with all the tables. Rating a policy means finding, in each table, the one row that matches the policy's values of that table's variables, and multiplying those factors into the base rate.
+Here, $r_0 = \mu(\mathbf{b})$ is the base rate, and $r_S$ is the $|S|$-way rating table for the variable set $S$: a table with $|S|$ columns giving the levels of the variables in $S$ and one column giving the rating factor, one row per cell $\mathbf{x}_S$. A rating factor, also known as a *rate relativity* is one entry $r_S(\mathbf{x}_S)$. The plan is the base rate together with all the tables. Rating a policy means finding, in each table, the one row that matches the policy's values of that table's variables, and multiplying those factors into the base rate.
+
+## Model form
+
+Suppose we have a loss model of the form
+
+$$ y(\mathbf{x}) = f_0 + \sum_i f_i(x_i) + \sum_{i<j} f_{ij}(x_i, x_j) + \sum_{i<j<k} f_{ijk}(x_i, x_j, x_k) + \cdots = \sum_{T \in \mathcal{T}} f_T(x_T) $$
+
+where $\mathcal{T}$ is the collection of variable sets that appear as terms in the model, with the constant written as $f_\emptyset = f_0$.
+
+We will assume that this is the "best" model we can construct given our data, fit metrics, and any other constraints. In general, the functions $f_T$ will not work as rating tables primarily because of locality concerns:
+
+1.  They may not be registered to the base level.
+2.  They may not "move" independently of each other, meaning that the rating information for a set of variables $S$ is not completely contained within the term $f_S$.
+
+For the purpose of discussing the second requirement, we will now define a rating plan more rigorously.
 
 ## Actuarial Requirements
 
-Over time, actuaries developed principles and constraints for rating plans [@finger2014riskclassification; @aaa1980riskclassification]:
+Bailey and Simon proposed a set of requirements in their famous 1960 paper on the minimum bias procedure [@bailey1960twostudies]:
+
+> To determine what is an acceptable set of relativities we must establish the criteria which a set should meet :
+>
+> -   **Criterion 1.** It should reproduce the experience for each class and merit rating class and also the overall experience; i.e., be balanced for each class and in total.
+>
+> -   **Criterion 2.** It should reflect the relative credibility of the various groups involved.
+>
+> -   **Criterion 3.** It should provide a minimal amount of departure from the raw data for the maximum number of people.
+>
+> -   **Criterion 4.** It should produce a rate for each sub-group of risks which is close enough to the experience so that the differences could reasonably be caused by chance.
+>
+> A set which meets these four criteria will be judged to be a "best" set of relativities.
+
+Over time, actuaries developed additional principles and constraints [@finger2014riskclassification; @aaa1980riskclassification]:
 
 -   **Accuracy**: the variable should measure cost differences.
+
 -   **Homogeneity**: all members of a class should have the same expected cost.
+
 -   **Reliability**: the relationship should be stable over time.
+
 -   **Credibility**: groups should be large enough to permit measuring costs.
 
-However, these speak more to the underlying model than the rating plan itself: feature selection, model selection, fit metrics, data quality, and data adequacy. To ensure that a model-based rating plan can consist of fileable tables actually requires these three principles <!-- citation needed, if possible. Maybe I made them up. -->:
+In a contemporary practice, rating plans are generally based on statistical models. In fact, on close inspection, all of these previous requirements speak more to the underlying model than the rating plan itself. Issues of balance, accuracy, credibility are all things that must be dealt with during feature selection and model selection by properly applying data quality controls, ensuring data adequacy, and using appropriate fit metrics. This suggests we separate requirements into two parts.
 
--   **Transparency.** Every number in the plan can be traced to specific terms, characteristics, or predictions of the model. That is, the model is both necessary and sufficient to define the rating plan.
--   **Modularity.** A rating plan built on a product (or sum) of rating tables accumulates in isolated increments that can be individually examined and critiqued. Each table is looked up by its own variables alone, takes the neutral value at the base level, and the tables combine in any order to give the rate.
--   **Transportability.** Ideally, the rating plan should not depend on the book (or more specifically the book mix). Empirical rate relativities obviously violate this. It's important because it is necessary for reliability, and only guaranteed when the model is properly specified. Without transportability, the transparency, modularity (and other constraints) will start to drift as the book naturally drifts over time, even if the underlying data generating process does not.
+1.  The model must recapitulate experience (i.e. empirical performance).
+2.  The rating plan must recapitulate the model.
 
-It's worthwhile taking a deeper look at the transportability requirement. The loss model underlying a rating plan gives us the distribution for the loss, $y$, conditioned on the rating variables, $x_i$: $P(Y | \mathbf{X})$. The joint distribution of losses and rating variables, $P(,\mathbf{X}Y) = P(Y|\mathbf{X})P(\mathbf{X})$, requires knowing the prior distribution $P(\mathbf{X})$, i.e. the mix. A rating table that is reliable and transportable should depend only on $P(Y|\mathbf{X})$ and not $P(Y,\mathbf{X})$.
+To complement the actuarial principles that we claim primarily apply to the underlying model, we propose a set of requirements that ensure step 2 will follow from step 1 and maintain the principles we have just discussed. In what follows, we will implicitly assume the first step has been done as well as possible.
+
+Assuming we have a suitable model that satisfies the actuarial principles, a rating plan derived from that that model must meet the following requirements:
+
+-   **Fidelity.** We are entrusting the model to account for credibility, accuracy, and balance and require the rating plan to faithfully recapitulate the model, and therefore should assign the same risk relativities to policies as the model does and have the same class balance. That is, the model is both necessary and sufficient to define the rating plan.
+
+-   **Transparency.** In practice, regulators are mostly concerned about preventing rates from being excessive, inadequate, or unfairly discriminatory. Transparency requires that every number in the rating plan can be traced to specific terms, characteristics, or predictions of the model.
+
+-   **Locality.** A rating plan built on a product (or sum) of rating tables accumulates in isolated increments that can be individually examined and critiqued. Each table is looked up by its own variables alone, and the tables combine in any order to give the rate.
+
+-   **Base Neutrality.** Every rating table is neutral (does not affect the rate) when any variable that table references is at the base level.
+
+-   **Mix Independence.** Ideally, the rating plan should not depend on the book (or more specifically the book mix). Empirical rate relativities obviously violate this. Without mix independence, the transparency, fidelity, and locality will start to drift as the book naturally drifts over time, even if the underlying data generating process does not.
+
+It's worthwhile taking a deeper look at the mix independence requirement. The loss model underlying a rating plan gives us the distribution for the loss, $y$, conditioned on the rating variables, $x_i$: $P(Y | \mathbf{X})$. The joint distribution of losses and rating variables, $P(,\mathbf{X}Y) = P(Y|\mathbf{X})P(\mathbf{X})$, requires knowing the prior distribution $P(\mathbf{X})$, i.e. the mix. A rating table that is reliable and transportable should depend only on $P(Y|\mathbf{X})$ and not $P(Y,\mathbf{X})$.
 
 We assume that losses are driven by some data generating process (DGP) that depends on the characteristics of the insured entity and policy holder---say the combination of house, owner, location or car and driver. If the marketing department begins targeting different customer bases, the mix, i.e. $P(\mathbf{X})$ would change, but the DGP, i.e. $P(Y|\mathbf{X})$ would not.
 
 Empirical relativities (cross ref to introduction) $R_i(v) = \bar{y}_i(v)/\bar{y}$ are implicitly tied to the book mix. So are partial relativities (formula and citation). Even if the observed losses are replaced by model predictions, both averages are taken over the records in the book, so the other variables enter with whatever distribution they have among policies at level $v$. The same is true of any table built by averaging the other variables, including partial dependence and Functional ANOVA. They include information about both the model and the mix.
 
-In contrast, the method we will discuss shortly depends only on the fitted model terms and the chosen base level for each variables.
-
-In practice, regulators are mostly concerned about preventing rates from being excessive, inadequate, or unfairly discriminatory. Transparency and modularity allow them to assess these factors <!-- needs citation -->.
-
-Bailey and Simon's [@bailey1960twostudies] balance criterion requires that the rating plan reproduces actual losses in total for each level of each rating variable. In practice, this divides into two parts:
-
-1.  The model must recapitulate experience (i.e. empirical performance).
-2.  The rating plan must recapitulate the model.
-
-The first is a statistical requirement on the model: model type, distribution, link, variable selection, validation. The second is an algebraic requirement that the model can be fully decomposed into discrete units. In what follows, we will assume the first requirement is met.
-
 # Mathematical Requirements
 
-To state a theoretical result about rating tables, we should first translate the actuarial requirements into mathematical requirements. In particular, we want to define transparency, modularity, and transportability in mathematical terms.
+To state a theoretical result about rating tables, we should first translate the actuarial requirements into mathematical requirements. In particular, we want to define transparency, locality, and mix independence in mathematical terms.
 
 ## Requirement: Transparency
 
-We can ensure transparency by requiring two facts to be true: 1. The rate tables $r_S(x_S)$ are functions *only* of the model variables $(x_1, x_2, \dots, x_p)$ 2. The rate tables can recapitulate the model. That is, we can express the model in terms of them.
+We can ensure transparency by requiring two facts to be true:
 
-## Requirement: Modularity
+1.  The rate tables $r_S(x_S)$ are functions *only* of the model variables $(x_1, x_2, \dots, x_p)$.
 
-For the tables to be modular, i.e. separately interpretable, we need a strong requirement. A table indexed by a set of variables $S$ is intended to measure the effect of moving every variable in $S$ away from the baseline to a target value. If any of them remains at baseline, this movement has not occurred, so the incremental effect represented by $r_S$ must vanish. Therefore, modularity requires that:
+2.  The rate tables can recapitulate the model. That is, we can express the model in terms of them.
+
+## Requirement: locality
+
+For the tables to be modular, i.e. separately interpretable, we need a strong requirement. A table indexed by a set of variables $S$ is intended to measure the effect of moving every variable in $S$ away from the baseline to a target value. If any of them remains at baseline, this movement has not occurred, so the incremental effect represented by $r_S$ must vanish. Therefore, locality requires that:
 
 $$ r_S(\mathbf{x}_S) = 1 \quad \text{whenever } x_i = b_i \text{ for some } i \in S. $$
 
 Note that this property implies two other properties which we might call *local consistency* (every table is neutral at its own base cell, $r_S(\mathbf{b}_S) = 1$) and *global consistency* (the product of all the tables at the base cell is 1), which ensure that we recover the base rate, $\mu(\mathbf{b}) = r_0$.
 
-## Requirement: Transportability
+## Requirement: mix independence
 
 Although we may *fit* our model using empirical data, to ensure our rating tables are transportable, we must require that they can be calculated without any reference to the empirical experience or book on which the model was tuned. In other words, we want the rating plan to depend only on the data generating process (DGP), not the book. This fundamentally excludes empirical rate relativities, but also excludes many explainable ML concepts. <!-- need to discuss issues such as regularization, shrinkage, partial pooling, etc. -->.
 
@@ -172,8 +190,8 @@ $$ {#eq-key}
 The representation is unique and obeys the three requirements:
 
 -   **Transparency:** Equation @eq-model-from-g shows that we can express the model completely in terms of the tables $g_s$, and that those functions depend only on the model variables.
--   **Modularity:** $g_S = 0$ ($r_S = 1$) whenever any variable in $S$ is at its base level (which is proven below).
--   **Transportability:** Equation @eq-key shows how $g_s$ can be derived from model predictions (the sum on $y$) but also directly from the model *terms* (think coefficients in a GLM), which have been tuned using the empirical data, but now represent a particular DGP.
+-   **locality:** $g_S = 0$ ($r_S = 1$) whenever any variable in $S$ is at its base level (which is proven below).
+-   **mix independence:** Equation @eq-key shows how $g_s$ can be derived from model predictions (the sum on $y$) but also directly from the model *terms* (think coefficients in a GLM), which have been tuned using the empirical data, but now represent a particular DGP.
 
 In @sec-operators we introduce operators that allow us to represent the formula simply as $g_S = \mathbb{B}_{-S}\Delta_S\, y$ and prove the result in general, for any function, in just a few lines.
 
@@ -183,7 +201,7 @@ Readers familiar with functional ANOVA or explainable machine learning will reco
 
 It's worthwhile understanding why we need two sums in the term-wise form. The outer sum runs over every model term $f_T$ that contains all of the variables in $S$, because any of those terms could be contributing (leaking) information that belongs in the table $g_S$. The inner sum works on one particular term $f_T$: it runs over every subset $R$ of $S$, setting the variables in $R$ to their actual values $x_R$ and the remaining variables in $T$ to their base values, and applies the sign $(-1)^{|S| - |R|}$. The variables in $T$ that are not in $S$ stay at base throughout.
 
-To see this, take a model with two variables and one interaction, $y = f_0 + f_1(x_1) + f_2(x_2) + f_{12}(x_1, x_2)$. An arbitrary term $f_T$ can fail to be a rating table in two ways that affect modularity. First, it might not vanish at the base level. Second, an interaction term can carry information that belongs in a lower-order table: $f_{12}(x_1, x_2)$ may still vary with $x_1$ when $x_2$ is at base. The two sums in the term-wise form correct these in turn.
+To see this, take a model with two variables and one interaction, $y = f_0 + f_1(x_1) + f_2(x_2) + f_{12}(x_1, x_2)$. An arbitrary term $f_T$ can fail to be a rating table in two ways that affect locality. First, it might not vanish at the base level. Second, an interaction term can carry information that belongs in a lower-order table: $f_{12}(x_1, x_2)$ may still vary with $x_1$ when $x_2$ is at base. The two sums in the term-wise form correct these in turn.
 
 In terms of the proposed collection of $g_S$ functions, the base rate and main effects tables are
 
@@ -197,7 +215,7 @@ For $g_1$, the first piece is $f_1$ evaluated relative to the base level, which 
 
 $$ g_{12}(x_1, x_2) = f_{12}(x_1, x_2) - f_{12}(x_1, b_2) - f_{12}(b_1, x_2) + f_{12}(b_1, b_2), $$
 
-the double difference of $f_{12}$. It is zero whenever $x_1 = b_1$ or $x_2 = b_2$, as modularity requires, because in either case the four terms cancel in pairs. It measures only what moving both variables together does beyond what moving each one alone does. Adding the four tables, every term evaluated at a base level cancels and we are left with $f_0 + f_1(x_1) + f_2(x_2) + f_{12}(x_1, x_2)$, the model.
+the double difference of $f_{12}$. It is zero whenever $x_1 = b_1$ or $x_2 = b_2$, as locality requires, because in either case the four terms cancel in pairs. It measures only what moving both variables together does beyond what moving each one alone does. Adding the four tables, every term evaluated at a base level cancels and we are left with $f_0 + f_1(x_1) + f_2(x_2) + f_{12}(x_1, x_2)$, the model.
 
 If the model had a third variable $x_3$ and a second two-way interaction $f_{13}$, then
 
@@ -313,7 +331,7 @@ $$ \mathbb{B}_i\Delta_i = \mathbb{B}_i - \mathbb{B}_i\mathbb{B}_i = 0, \qquad \D
 
 Differencing a variable and then setting it to base gives zero, because the difference is zero at the base.
 
-*Modularity in operator form.* "$g_S$ is zero whenever one of its own variables is at base" is exactly
+*locality in operator form.* "$g_S$ is zero whenever one of its own variables is at base" is exactly
 
 $$ \mathbb{B}_i\, g_S = 0 \qquad \text{for every } i \in S . $$
 
@@ -338,7 +356,7 @@ $$ y(\mathbf{x}) \;=\; \sum_{S' \subseteq [p]} g_{S'}(x_{S'}) . $$ {#eq-suppose}
 Pick one set $S$ and apply $\mathbb{B}_{-S}\Delta_S$ to both sides. Two operator properties decide what happens to each table on the right:
 
 1.  $\Delta_i$ zeroes any function that does not depend on $x_i$. So $\Delta_S\, g_{S'} = 0$ unless $S \subseteq S'$.
-2.  $\mathbb{B}_i$ zeroes any table that does depend on $x_i$, by modularity. So $\mathbb{B}_{-S}\, g_{S'} = 0$ unless $S'$ contains no variable outside $S$, i.e. unless $S' \subseteq S$.
+2.  $\mathbb{B}_i$ zeroes any table that does depend on $x_i$, by locality. So $\mathbb{B}_{-S}\, g_{S'} = 0$ unless $S'$ contains no variable outside $S$, i.e. unless $S' \subseteq S$.
 
 Together, $\mathbb{B}_{-S}\Delta_S\, g_{S'} = 0$ unless $S \subseteq S'$ and $S' \subseteq S$, i.e. unless $S' = S$. The one surviving table is unchanged: $\mathbb{B}_i\, g_S = 0$ for $i \in S$ means each $\Delta_i = \mathbb{I} - \mathbb{B}_i$ leaves $g_S$ alone, and $\mathbb{B}_{-S}$ passes through because $g_S$ does not depend on variables outside $S$. Therefore
 

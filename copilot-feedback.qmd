@@ -26,11 +26,11 @@ This is a property of the relationship between the fitted model and the experien
 
 Bailey and Simon considered balance one property of a suitable set of classification relativities. But they did not treat balance as the entire problem. Section B also addresses:
 
-- simultaneous rather than sequential estimation of relativities;
-- relative credibility of the classification cells;
-- goodness of fit to individual cell experience;
-- whether departures between fitted and observed values are reasonably attributable to chance;
-- whether a multiplicative classification structure is itself adequate.
+-   simultaneous rather than sequential estimation of relativities;
+-   relative credibility of the classification cells;
+-   goodness of fit to individual cell experience;
+-   whether departures between fitted and observed values are reasonably attributable to chance;
+-   whether a multiplicative classification structure is itself adequate.
 
 Their abstract explicitly says the customary method fails to reflect relative subgroup credibility, does not produce the best fit to the data, and produces discrepancies too large to attribute to chance. They then use chi-square minimization to fit the classification dimensions simultaneously.
 
@@ -77,11 +77,11 @@ c\,\mu^{\mathrm{model}}(\mathbf{x}),$$
 
 where $c$ may incorporate:
 
-- projected loss trend;
-- loss development;
-- fixed and variable expenses;
-- profit and contingency provisions;
-- an overall rate-level decision.
+-   projected loss trend;
+-   loss development;
+-   fixed and variable expenses;
+-   profit and contingency provisions;
+-   an overall rate-level decision.
 
 That adjustment can be placed entirely in the base rate:
 
@@ -163,11 +163,11 @@ D_G^{\mathrm{plan}} = D_G^{\mathrm{model}}
 
 This holds for:
 
-- each level of a rating variable;
-- every interaction cell;
-- arbitrary combinations of cells;
-- the full portfolio;
-- any exposure or credibility weighting applied equally to model and plan predictions.
+-   each level of a rating variable;
+-   every interaction cell;
+-   arbitrary combinations of cells;
+-   the full portfolio;
+-   any exposure or credibility weighting applied equally to model and plan predictions.
 
 That result belongs naturally beside your exact-reproduction theorem. It connects your work to Bailey and Simon without claiming that the decomposition solves their statistical fitting problem.
 
@@ -197,11 +197,11 @@ Those are different stages.
 
 Their central concern was that separately calculated marginal relativities could interact badly:
 
-- a relativity calculated for one dimension depends on the distribution of the other dimension;
-- changing one set of relativities disturbs the other;
-- sequential empirical fitting ignores differences in cell credibility;
-- a multiplicative structure may not adequately represent the cell experience;
-- globally reasonable relativities can produce systematic row- or column-level discrepancies.
+-   a relativity calculated for one dimension depends on the distribution of the other dimension;
+-   changing one set of relativities disturbs the other;
+-   sequential empirical fitting ignores differences in cell credibility;
+-   a multiplicative structure may not adequately represent the cell experience;
+-   globally reasonable relativities can produce systematic row- or column-level discrepancies.
 
 Their proposed methods estimate all dimensions simultaneously and judge candidate structures using balance and goodness-of-fit considerations.
 
@@ -317,9 +317,9 @@ Your later qualification already recognizes this: the tables are independent of 
 
 Safer names include:
 
-- **book-mix independence**;
-- **distribution-free representation**;
-- **model-conditional invariance**.
+-   **book-mix independence**;
+-   **distribution-free representation**;
+-   **model-conditional invariance**.
 
 Of these, **book-mix independence** is probably clearest to actuarial readers.
 
@@ -340,9 +340,9 @@ That gives Bailey and Simon an important but properly bounded role. They motivat
 
 ## Main changes
 
-- Recast Bailey and Simon as addressing **model estimation and validation**, not table algebra.
-- Replace “balance is reproduced by the plan” with the stronger result that **pointwise model fidelity preserves every aggregate balance property**.
-- Treat class balance as an out-of-sample calibration objective, not exact reproduction of realized losses.
-- Separate model calibration, table representation, and overall rate-level adjustment.
-- Make exact fidelity an explicit mathematical requirement.
-- Narrow “transportability” to **book-mix independence conditional on the fitted model and base cell**.
+-   Recast Bailey and Simon as addressing **model estimation and validation**, not table algebra.
+-   Replace “balance is reproduced by the plan” with the stronger result that **pointwise model fidelity preserves every aggregate balance property**.
+-   Treat class balance as an out-of-sample calibration objective, not exact reproduction of realized losses.
+-   Separate model calibration, table representation, and overall rate-level adjustment.
+-   Make exact fidelity an explicit mathematical requirement.
+-   Narrow “transportability” to **book-mix independence conditional on the fitted model and base cell**.
