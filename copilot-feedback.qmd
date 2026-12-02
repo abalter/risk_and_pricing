@@ -1,0 +1,348 @@
+# Bailey and Simon, Model Balance, and Rating-Plan Fidelity
+
+Your central distinction is sound, but I would sharpen it: **Bailey and Simon’s balance criterion applies to the fitted classification model, while your anchored decomposition addresses whether a table-based plan reproduces that model.** Because your decomposition is pointwise exact, it preserves whatever balance or imbalance the model already has. It does not need a separate balance constraint.
+
+## 1. Separate three distinct questions
+
+The manuscript currently risks grouping three different issues under “rating-plan correctness.”
+
+### A. Is the predictive model adequate?
+
+For observed losses $y_k$, predictions $\hat y_k$, and a class $G$, define:
+
+$$A_G = \sum_{k \in G} y_k,
+\qquad
+E_G = \sum_{k \in G} \hat y_k.$$
+
+Class balance means:
+
+$$E_G = A_G,$$
+
+or, approximately,
+
+$$\frac{E_G}{A_G} \approx 1.$$
+
+This is a property of the relationship between the fitted model and the experience. It concerns model specification, estimation, calibration, credibility, validation, and sampling variation.
+
+Bailey and Simon considered balance one property of a suitable set of classification relativities. But they did not treat balance as the entire problem. Section B also addresses:
+
+- simultaneous rather than sequential estimation of relativities;
+- relative credibility of the classification cells;
+- goodness of fit to individual cell experience;
+- whether departures between fitted and observed values are reasonably attributable to chance;
+- whether a multiplicative classification structure is itself adequate.
+
+Their abstract explicitly says the customary method fails to reflect relative subgroup credibility, does not produce the best fit to the data, and produces discrepancies too large to attribute to chance. They then use chi-square minimization to fit the classification dimensions simultaneously.
+
+So Bailey and Simon belong primarily in your discussion of model construction and validation, not in the theorem defining the algebraic form of a rating table.
+
+### B. Does the table-based plan reproduce the model?
+
+Let the model prediction on the additive scale be $y(\mathbf{x})$, and let your decomposition produce:
+
+$$y(\mathbf{x}) = \sum_{S \subseteq [p]} g_S(x_S).$$
+
+This is an algebraic fidelity condition:
+
+$$\text{table-plan prediction at } \mathbf{x}
+=
+\text{model prediction at } \mathbf{x}$$
+
+for every cell $\mathbf{x}$.
+
+Because this equality is pointwise, it implies equality for every aggregation and every set of weights. For any collection of policies $G$,
+
+$$\sum_{k \in G}
+\left[
+\sum_S g_S(x_{kS})
+\right]
+=
+\sum_{k \in G} y(\mathbf{x}_k).$$
+
+Thus, if the model is balanced for class $G$, the exact table representation is balanced for $G$. If the model is off-balance for $G$, the exact table representation has precisely the same imbalance.
+
+Your decomposition therefore satisfies a stronger and cleaner property than a balance condition:
+
+> **It preserves every model prediction, and consequently preserves every portfolio-level or class-level aggregate of those predictions.**
+
+There is no need to impose balance again during decomposition.
+
+### C. Is the final rate level adequate?
+
+A level adjustment changes the total rate level without changing the model’s relativities. For a multiplicative plan:
+
+$$\mu^{\mathrm{final}}(\mathbf{x})
+=
+c\,\mu^{\mathrm{model}}(\mathbf{x}),$$
+
+where $c$ may incorporate:
+
+- projected loss trend;
+- loss development;
+- fixed and variable expenses;
+- profit and contingency provisions;
+- an overall rate-level decision.
+
+That adjustment can be placed entirely in the base rate:
+
+$$r_0^{\mathrm{final}} = c\,\mu(\mathbf{b}).$$
+
+It leaves all relative tables unchanged. But after applying $c$, the final plan no longer reproduces the original fitted model in absolute dollars. It reproduces a level-adjusted version of it.
+
+The draft already says that the base rate equals the base-cell prediction “up to an overall level adjustment,” and that the adjustment absorbs overall off-balance. That is directionally correct, but it should explicitly distinguish:
+
+$$\text{model reproduction}
+\qquad\text{from}\qquad
+\text{final pricing adequacy}.$$
+
+## 2. Is class balance largely the model’s responsibility?
+
+Yes, with an important qualification.
+
+A correct conditional-mean model satisfies:
+
+$$E[Y \mid \mathbf{X}] = \mu(\mathbf{X}).$$
+
+For a prespecified class $G$,
+
+$$E\left[
+\sum_{k \in G}
+\{Y_k - \mu(\mathbf{X}_k)\}
+\right] = 0.$$
+
+Therefore, under a stable and correctly specified model, persistent class imbalance should disappear. Realized class imbalance remains because of process variation, parameter uncertainty, development uncertainty, and possible temporal change.
+
+That supports the statement:
+
+> **Systematic class imbalance is principally a model-calibration issue, not a table-decomposition issue.**
+
+But I would not say simply that an “excellent model” will make all classes balanced. A reviewer could object for several reasons:
+
+1.  Exact in-sample balance can result mechanically from estimating equations without establishing predictive validity.
+2.  A correct model need not reproduce realized losses exactly for each class.
+3.  Small classes can remain materially off-balance because of random variation.
+4.  Balance evaluated over arbitrary post hoc classes can overfit noise.
+5.  The fitted conditional mean may be correct while the observed period is affected by development, trend, catastrophe, or selection changes.
+
+The defensible standard is:
+
+> **A suitable loss model should exhibit no material, persistent, out-of-sample class imbalance for actuarially relevant and sufficiently credible groups.**
+
+That is stronger than requiring exact in-sample balance, and closer to the DGP interpretation you have developed.
+
+## 3. What your decomposition contributes to balance
+
+Your method does not create statistical balance. Its contribution is **balance preservation**.
+
+Suppose the model’s imbalance for class $G$ is:
+
+$$D_G^{\mathrm{model}}
+=
+\sum_{k \in G}
+\left(y_k - \hat y_k\right).$$
+
+Let $\tilde y_k$ be the prediction reconstructed from the rating tables. Since your construction gives:
+
+$$\tilde y_k = \hat y_k$$
+
+for every policy, it follows immediately that:
+
+$$D_G^{\mathrm{plan}}
+=
+\sum_{k \in G}
+\left(y_k - \tilde y_k\right)
+=
+D_G^{\mathrm{model}}.$$
+
+Consequently:
+
+$$\boxed{
+D_G^{\mathrm{plan}} = D_G^{\mathrm{model}}
+\quad\text{for every }G
+}$$
+
+This holds for:
+
+- each level of a rating variable;
+- every interaction cell;
+- arbitrary combinations of cells;
+- the full portfolio;
+- any exposure or credibility weighting applied equally to model and plan predictions.
+
+That result belongs naturally beside your exact-reproduction theorem. It connects your work to Bailey and Simon without claiming that the decomposition solves their statistical fitting problem.
+
+### Corollary: Preservation of model calibration
+
+> Any aggregate calibration or balance property possessed by the fitted model is inherited exactly by its anchored table representation. Conversely, the table representation cannot correct an imbalance in the fitted model because it reproduces the model pointwise.
+
+This is useful because approximate table-extraction methods may not preserve model calibration. If a method averages over the book, drops interactions, rounds factors, caps factors, or otherwise alters predictions, it can introduce a new source of class imbalance even when the underlying model is calibrated.
+
+## 4. Where Bailey and Simon fit in your conceptual framework
+
+I recommend presenting their work as an early articulation of requirements for the **fitted classification model**, not as a source of your mathematical requirements for table representation.
+
+Bailey and Simon were solving:
+
+$$\text{observed cell experience}
+\longrightarrow
+\text{simultaneously fitted classification relativities}.$$
+
+You are solving:
+
+$$\text{already fitted conditional-mean function}
+\longrightarrow
+\text{exact modular rating tables}.$$
+
+Those are different stages.
+
+Their central concern was that separately calculated marginal relativities could interact badly:
+
+- a relativity calculated for one dimension depends on the distribution of the other dimension;
+- changing one set of relativities disturbs the other;
+- sequential empirical fitting ignores differences in cell credibility;
+- a multiplicative structure may not adequately represent the cell experience;
+- globally reasonable relativities can produce systematic row- or column-level discrepancies.
+
+Their proposed methods estimate all dimensions simultaneously and judge candidate structures using balance and goodness-of-fit considerations.
+
+A later practitioner’s treatment describes Bailey and Simon’s framework as considering multiplicative and additive models, balance and chi-square bias functions, and both loss-cost and loss-ratio data. It also distinguishes choosing optimal relativities from testing whether the multiplicative or additive model fits the observed classification structure.
+
+Your paper can therefore say:
+
+> Bailey and Simon address how classification relativities should be estimated from experience. We address how an already fitted loss model should be represented as a table-based rating plan. Their balance condition is a model-calibration condition. Our exact-reproduction condition ensures that transforming the model into tables neither creates nor removes any such calibration property.
+
+That is the cleanest bridge.
+
+## 5. Your current Bailey and Simon paragraph needs revision
+
+The draft currently says:
+
+> Bailey and Simon's balance criterion requires that the rating plan reproduces actual losses in total for each level of each rating variable. In practice, this divides into two parts:
+>
+> 1.  The model must recapitulate experience.
+> 2.  The rating plan must recapitulate the model.
+
+There are three problems.
+
+### First, “reproduces actual losses” is too strong
+
+Exact reproduction of realized losses is an in-sample condition. It should not be presented as the general standard for a correct predictive model.
+
+A better formulation is:
+
+> Fitted loss costs should be calibrated to the experience, overall and across credible classification margins.
+
+### Second, it makes Bailey and Simon sound narrower than they were
+
+Balance was one criterion. Credibility, fit to cells, residual departures, and adequacy of the multiplicative structure were also central.
+
+### Third, the second item does not really follow from Bailey and Simon
+
+“The rating plan must recapitulate the model” is your requirement. It is an appropriate modern separation, but you should claim it as part of your framework rather than attributing it directly to them.
+
+## 6. Proposed replacement section
+
+### Model adequacy and rating-plan fidelity
+
+Bailey and Simon considered the problem of estimating classification relativities simultaneously from experience. Their criteria included balance across classification margins, appropriate recognition of the differing credibility of individual cells, closeness of fitted values to observed cell experience, and residual differences sufficiently small to be plausibly attributable to chance. They also examined whether a multiplicative combination of independently defined relativities could adequately represent the observed two-way classification structure. Their problem was therefore principally one of model specification and estimation, not merely normalization of a completed rating table.
+
+For a fitted loss model, balance can be expressed as a calibration condition. If $G$ is a class or other actuarially relevant group, the model is balanced for $G$ when its aggregate predicted loss agrees with the corresponding aggregate loss experience:
+
+$$\sum_{k \in G}\hat y_k
+\approx
+\sum_{k \in G}y_k.$$
+
+Exact equality may arise in sample from particular estimating equations, but it is not by itself evidence that the model represents the underlying loss process. For modeling purposes, the stronger requirement is that no material and persistent class-level imbalance remain when the model is evaluated on credible out-of-sample experience. Departures that contract with increasing credible exposure and do not persist across validation periods are consistent with process variation; persistent departures suggest omitted structure, misspecification, temporal change, or deficiencies in the loss adjustments.
+
+This paper considers a distinct problem. We take the fitted conditional-mean function as given and ask how that function can be represented as a base rate and a collection of modular rating tables. The required condition is not that the table extraction independently recreate observed losses. It is that the tables reproduce the fitted model pointwise:
+
+$$\tilde y(\mathbf{x}) = y(\mathbf{x})
+\qquad
+\text{for every rating cell }\mathbf{x}.$$
+
+Pointwise fidelity is stronger than preservation of any particular portfolio aggregate. For every set of policies $G$,
+
+$$\sum_{k \in G}\tilde y(\mathbf{x}_k)
+=
+\sum_{k \in G}y(\mathbf{x}_k).$$
+
+Consequently, the anchored table representation inherits every global, marginal, and cell-level balance property of the fitted model. It also inherits every model imbalance. The decomposition neither improves nor degrades calibration; responsibility for statistical calibration remains with model construction and validation.
+
+This distinction separates two requirements that are otherwise easy to conflate:
+
+1.  **Model adequacy:** the fitted conditional-mean function should provide credible and stable estimates of expected loss, with no material systematic imbalance across actuarially relevant groups.
+2.  **Representation fidelity:** the filed tables should reproduce that function exactly, without introducing additional changes in level, relativities, interactions, or class aggregates.
+
+An overall actuarial level adjustment is a third and separate operation. If final rates are obtained by multiplying every fitted loss cost by a common factor $c$, that factor can be applied entirely to the base rate. The relative tables remain unchanged, while the resulting plan exactly represents the level-adjusted function $c\mu(\mathbf{x})$, rather than the original fitted function $\mu(\mathbf{x})$.
+
+## 7. Refine your mathematical requirements
+
+Your three proposed requirements are currently transparency, modularity, and transportability. I would make **exact fidelity** explicit rather than placing it under transparency.
+
+### 1. Exact fidelity
+
+$$y(\mathbf{x}) = \sum_S g_S(x_S)$$
+
+for every $\mathbf{x}$.
+
+This guarantees preservation of the model’s predictions and balance properties.
+
+### 2. Locality
+
+Each $g_S$ depends only on $x_S$.
+
+This makes $g_S$ a lookup table indexed by its own variables.
+
+### 3. Base neutrality
+
+$$g_S(x_S)=0$$
+
+whenever any $x_i=b_i$ for $i\in S$.
+
+This gives the tables their incremental interpretation.
+
+### 4. Model conditionality, or mix independence
+
+Given the fitted model and selected base cell, the tables do not depend on the empirical portfolio distribution.
+
+I would avoid calling this simply “transportability,” because transportability usually suggests that the model itself remains valid under population shift. Your construction guarantees only:
+
+$$\text{same model} + \text{same base cell}
+\Longrightarrow
+\text{same tables}.$$
+
+It does not guarantee that the model remains correct after a book-mix or environment change.
+
+Your later qualification already recognizes this: the tables are independent of mix given the model, while a misspecified fitted model may itself depend on its training mix. That qualified formulation should appear when the requirement is first introduced.
+
+Safer names include:
+
+- **book-mix independence**;
+- **distribution-free representation**;
+- **model-conditional invariance**.
+
+Of these, **book-mix independence** is probably clearest to actuarial readers.
+
+## 8. The key framing for the manuscript
+
+| Stage | Principal requirement | Responsibility |
+|------------------------|------------------------|------------------------|
+| Loss modeling | Estimate expected loss accurately and with credible subgroup calibration | Model specification, estimation, and validation |
+| Table construction | Preserve the fitted function exactly in modular, base-relative tables | Anchored decomposition |
+| Rate-level selection | Reconcile rates to projected losses, expenses, and profit provisions | Actuarial indication and business judgment |
+| Filing implementation | Preserve approved tables after rounding, capping, and system translation | Governance and implementation controls |
+
+The important claim is not that balance is unimportant. It is:
+
+> **Balance must be established or assessed at the modeling and rate-level stages. An exact model-to-table transformation should preserve balance, not independently manufacture it.**
+
+That gives Bailey and Simon an important but properly bounded role. They motivate simultaneous multivariate modeling and calibration. Your contribution begins after that model has been selected.
+
+## Main changes
+
+- Recast Bailey and Simon as addressing **model estimation and validation**, not table algebra.
+- Replace “balance is reproduced by the plan” with the stronger result that **pointwise model fidelity preserves every aggregate balance property**.
+- Treat class balance as an out-of-sample calibration objective, not exact reproduction of realized losses.
+- Separate model calibration, table representation, and overall rate-level adjustment.
+- Make exact fidelity an explicit mathematical requirement.
+- Narrow “transportability” to **book-mix independence conditional on the fitted model and base cell**.
