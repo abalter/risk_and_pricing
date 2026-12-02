@@ -122,6 +122,26 @@ In contrast, the method we will discuss shortly depends only on the fitted model
 
 In practice, regulators are mostly concerned about preventing rates from being excessive, inadequate, or unfairly discriminatory. Transparency and modularity allow them to assess these factors <!-- needs citation -->.
 
+To determine what is an acceptable set of
+relativities we must establish the criteria which a set should meet :
+
+Criterion i. It should reproduce the experience for each class
+and merit rating class and also the overall experience; i.e., be
+balanced for each class and in total.
+Criterion 2. It should reflect the relative credibility of the
+various groups involved.
+Criterion 3. It should provide a minimal amount of departure
+from the raw data for the maximum number of people.
+Criterion 4. It should produce a rate for each sub-group of risks
+which is close enough to the experience so that the differences
+could reasonably be caused by chance.
+A set which meets these four criteria will be judged to be a "best"
+set of relativities. If more than one set satisfactorily meets the four
+criteria, the choice among sets may be made on a non-mathematical
+basis such as (a) simplicity of application, (b) similarity to
+existing sets, (c) ease of explanation to non-technical personnel or
+(d) the actuary's personal preference.
+
 Bailey and Simon's [@bailey1960twostudies] balance criterion requires that the rating plan reproduces actual losses in total for each level of each rating variable. In practice, this divides into two parts:
 
 1.  The model must recapitulate experience (i.e. empirical performance).
