@@ -69,106 +69,29 @@ $$ r_0 = \mu(\mathbf{b}) \times (\text{level adjustment}). $$
 
 The level adjustment is set by the overall rate indication and absorbs the off-balance; the tables are unaffected by it, so we drop it from here on.
 
-The plan then needs tables for variables and for combinations of variables, so that for any policy with cell $\mathbf{x} = (x_1, \dots, x_p)$,
+The plan then needs tables for variables and for combinations of variables, so that for any policy with cell $\mathbf{x} = (x_1, \dots, x_p)$, the total rate relativity is found by
 
 $$
-\mu(\mathbf{x}) \;=\; r_0 \times \prod_i r_i(x_i) \times \prod_{i<j} r_{ij}(x_i, x_j) \times \prod_{i<j<k} r_{ijk}(x_i, x_j, x_k) \times \cdots = \mu(\mathbf{b}) \times \prod_{S \neq \emptyset} r_S(\mathbf{x}_S)
+R(\mathbf{x}) \;=\; r_0 \times \prod_i r_i(x_i) \times \prod_{i<j} r_{ij}(x_i, x_j) \times \prod_{i<j<k} r_{ijk}(x_i, x_j, x_k) \times \cdots = \mu(\mathbf{b}) \times \prod_{S \neq \emptyset} r_S(\mathbf{x}_S)
 $$
 
 Here, $r_0 = \mu(\mathbf{b})$ is the base rate, and $r_S$ is the $|S|$-way rating table for the variable set $S$: a table with $|S|$ columns giving the levels of the variables in $S$ and one column giving the rating factor, one row per cell $\mathbf{x}_S$. A rating factor, also known as a *rate relativity* is one entry $r_S(\mathbf{x}_S)$. The plan is the base rate together with all the tables. Rating a policy means finding, in each table, the one row that matches the policy's values of that table's variables, and multiplying those factors into the base rate.
 
-## Model form
+## Requirements
 
-Suppose we have a loss model of the form
+Actuarial criteria for rating relativities have long emphasized the concepts of balance, credibility, and agreement with observed experience [@bailey1960twostudies]. Broader principles of risk classification likewise address homogeneity, credibility, and predictive stability [@aaa1980riskclassification]. When a rating plan is derived from a statistical loss model, these statistical criteria guide the development and validation of that model: the selection of risk variables, the estimation of cost differences, the treatment of limited data, and the assessment of predictive performance. They concern how well _the loss model represent the underlying risk_, which has been addressed in many recent books and manuscripts (textbooks).
 
-$$ y(\mathbf{x}) = f_0 + \sum_i f_i(x_i) + \sum_{i<j} f_{ij}(x_i, x_j) + \sum_{i<j<k} f_{ijk}(x_i, x_j, x_k) + \cdots = \sum_{T \in \mathcal{T}} f_T(x_T) $$
+If all we cared about was the model output, knowing how to create rating tables from model coefficients would not matter. We would just plug a policy into the model and calculate the relative risk. However, this "black box" approach does not satisfy the *explainability* requirements our insurance regulations impose. Regulating insurance pricing means being able to see inside rating models and observe how they work.
 
-where $\mathcal{T}$ is the collection of variable sets that appear as terms in the model, with the constant written as $f_\emptyset = f_0$.
+The connection between a model and rating plan has been covered in some of these same materials, but almost exclusively in the context of using GLM coefficients. The issue of a proper base level is mentioned, but more as a caveat than a theoretical requirement. The main purpose of this paper is to introduce a theoretically rigorous way to generate a rating plan from a loss model. To that end, we take the fitted model as given and propose the following requirements for constructing a table-based rating plan from it:
 
-We will assume that this is the "best" model we can construct given our data, fit metrics, and any other constraints. In general, the functions $f_T$ will not work as rating tables primarily because of locality concerns:
+- **Fidelity.** The rating plan recapitulates the model
+- **Transparency.** The path from the model to the rating plan is clear.
+- **Locality.** The tables can be inspected individually and don't mix information.
+- **Base neutrality.** Variables at the base level do not affect the rate.
+- **Mix Independence.** The rating plan depends only on the data generating process, not a particular book.
 
-1.  They may not be registered to the base level.
-2.  They may not "move" independently of each other, meaning that the rating information for a set of variables $S$ is not completely contained within the term $f_S$.
-
-For the purpose of discussing the second requirement, we will now define a rating plan more rigorously.
-
-## Actuarial Requirements
-
-Bailey and Simon proposed a set of requirements in their famous 1960 paper on the minimum bias procedure [@bailey1960twostudies]:
-
-> To determine what is an acceptable set of relativities we must establish the criteria which a set should meet :
->
-> -   **Criterion 1.** It should reproduce the experience for each class and merit rating class and also the overall experience; i.e., be balanced for each class and in total.
->
-> -   **Criterion 2.** It should reflect the relative credibility of the various groups involved.
->
-> -   **Criterion 3.** It should provide a minimal amount of departure from the raw data for the maximum number of people.
->
-> -   **Criterion 4.** It should produce a rate for each sub-group of risks which is close enough to the experience so that the differences could reasonably be caused by chance.
->
-> A set which meets these four criteria will be judged to be a "best" set of relativities.
-
-Over time, actuaries developed additional principles and constraints [@finger2014riskclassification; @aaa1980riskclassification]:
-
--   **Accuracy**: the variable should measure cost differences.
-
--   **Homogeneity**: all members of a class should have the same expected cost.
-
--   **Reliability**: the relationship should be stable over time.
-
--   **Credibility**: groups should be large enough to permit measuring costs.
-
-In a contemporary practice, rating plans are generally based on statistical models. In fact, on close inspection, all of these previous requirements speak more to the underlying model than the rating plan itself. Issues of balance, accuracy, credibility are all things that must be dealt with during feature selection and model selection by properly applying data quality controls, ensuring data adequacy, and using appropriate fit metrics. This suggests we separate requirements into two parts.
-
-1.  The model must recapitulate experience (i.e. empirical performance).
-2.  The rating plan must recapitulate the model.
-
-To complement the actuarial principles that we claim primarily apply to the underlying model, we propose a set of requirements that ensure step 2 will follow from step 1 and maintain the principles we have just discussed. In what follows, we will implicitly assume the first step has been done as well as possible.
-
-Assuming we have a suitable model that satisfies the actuarial principles, a rating plan derived from that that model must meet the following requirements:
-
--   **Fidelity.** We are entrusting the model to account for credibility, accuracy, and balance and require the rating plan to faithfully recapitulate the model, and therefore should assign the same risk relativities to policies as the model does and have the same class balance. That is, the model is both necessary and sufficient to define the rating plan.
-
--   **Transparency.** In practice, regulators are mostly concerned about preventing rates from being excessive, inadequate, or unfairly discriminatory. Transparency requires that every number in the rating plan can be traced to specific terms, characteristics, or predictions of the model.
-
--   **Locality.** A rating plan built on a product (or sum) of rating tables accumulates in isolated increments that can be individually examined and critiqued. Each table is looked up by its own variables alone, and the tables combine in any order to give the rate.
-
--   **Base Neutrality.** Every rating table is neutral (does not affect the rate) when any variable that table references is at the base level.
-
--   **Mix Independence.** Ideally, the rating plan should not depend on the book (or more specifically the book mix). Empirical rate relativities obviously violate this. Without mix independence, the transparency, fidelity, and locality will start to drift as the book naturally drifts over time, even if the underlying data generating process does not.
-
-It's worthwhile taking a deeper look at the mix independence requirement. The loss model underlying a rating plan gives us the distribution for the loss, $y$, conditioned on the rating variables, $x_i$: $P(Y | \mathbf{X})$. The joint distribution of losses and rating variables, $P(,\mathbf{X}Y) = P(Y|\mathbf{X})P(\mathbf{X})$, requires knowing the prior distribution $P(\mathbf{X})$, i.e. the mix. A rating table that is reliable and transportable should depend only on $P(Y|\mathbf{X})$ and not $P(Y,\mathbf{X})$.
-
-We assume that losses are driven by some data generating process (DGP) that depends on the characteristics of the insured entity and policy holder---say the combination of house, owner, location or car and driver. If the marketing department begins targeting different customer bases, the mix, i.e. $P(\mathbf{X})$ would change, but the DGP, i.e. $P(Y|\mathbf{X})$ would not.
-
-Empirical relativities (cross ref to introduction) $R_i(v) = \bar{y}_i(v)/\bar{y}$ are implicitly tied to the book mix. So are partial relativities (formula and citation). Even if the observed losses are replaced by model predictions, both averages are taken over the records in the book, so the other variables enter with whatever distribution they have among policies at level $v$. The same is true of any table built by averaging the other variables, including partial dependence and Functional ANOVA. They include information about both the model and the mix.
-
-# Mathematical Requirements
-
-To state a theoretical result about rating tables, we should first translate the actuarial requirements into mathematical requirements. In particular, we want to define transparency, locality, and mix independence in mathematical terms.
-
-## Requirement: Transparency
-
-We can ensure transparency by requiring two facts to be true:
-
-1.  The rate tables $r_S(x_S)$ are functions *only* of the model variables $(x_1, x_2, \dots, x_p)$.
-
-2.  The rate tables can recapitulate the model. That is, we can express the model in terms of them.
-
-## Requirement: locality
-
-For the tables to be modular, i.e. separately interpretable, we need a strong requirement. A table indexed by a set of variables $S$ is intended to measure the effect of moving every variable in $S$ away from the baseline to a target value. If any of them remains at baseline, this movement has not occurred, so the incremental effect represented by $r_S$ must vanish. Therefore, locality requires that:
-
-$$ r_S(\mathbf{x}_S) = 1 \quad \text{whenever } x_i = b_i \text{ for some } i \in S. $$
-
-Note that this property implies two other properties which we might call *local consistency* (every table is neutral at its own base cell, $r_S(\mathbf{b}_S) = 1$) and *global consistency* (the product of all the tables at the base cell is 1), which ensure that we recover the base rate, $\mu(\mathbf{b}) = r_0$.
-
-## Requirement: mix independence
-
-Although we may *fit* our model using empirical data, to ensure our rating tables are transportable, we must require that they can be calculated without any reference to the empirical experience or book on which the model was tuned. In other words, we want the rating plan to depend only on the data generating process (DGP), not the book. This fundamentally excludes empirical rate relativities, but also excludes many explainable ML concepts. <!-- need to discuss issues such as regularization, shrinkage, partial pooling, etc. -->.
-
-# Key Result
-
+## Key Result
 Consider a log-link loss model with variables indexed by $[p] = \{1,\dots,p\}$, and write $y = \ln \mu$:
 
 $$
@@ -187,7 +110,7 @@ $$
 g_S(x_S) = \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) = \sum_{T \in \mathcal{T},\; T \supseteq S} \; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R}).
 $$ {#eq-key}
 
-The representation is unique and obeys the three requirements:
+We can show that this construction is both unique and fulfils the requirements from the previous section:
 
 -   **Transparency:** Equation @eq-model-from-g shows that we can express the model completely in terms of the tables $g_s$, and that those functions depend only on the model variables.
 -   **locality:** $g_S = 0$ ($r_S = 1$) whenever any variable in $S$ is at its base level (which is proven below).
@@ -195,9 +118,48 @@ The representation is unique and obeys the three requirements:
 
 In @sec-operators we introduce operators that allow us to represent the formula simply as $g_S = \mathbb{B}_{-S}\Delta_S\, y$ and prove the result in general, for any function, in just a few lines.
 
-Readers familiar with ANOVA decomposition and/or explainable machine learning will not be surprised that the decomposition relies on a Möbius inversion (inclusion–exclusion). What distinguishes this decomposition is the specific operation being inverted. In the functional ANOVA decomposition and in Shapley values as usually computed, the variables that are not of interest are averaged over a population. Here they are set to the base cell. That one change is why the tables we actually calculate depend *only on the model and the base cell*, and not on the book.
+Readers familiar with functional ANOVA or explainable machine learning will recognize the structure: an inclusion–exclusion (Möbius inversion) over subsets of variables. What distinguishes decompositions of this kind is how the variables outside the subset are treated. In the functional ANOVA decomposition, in partial dependence, and in Shapley values as usually computed, they are averaged over a population. Here they are set to the base cell. This is the *anchored decomposition* of numerical analysis [@Sobol1969; @kuo2010decompositions], and corresponds to the baseline form of Shapley values [@sundararajan2020many]. That one change is why the tables depend only on the model and the base cell, and not on the book.
 
-Readers familiar with functional ANOVA or explainable machine learning will recognize the structure: an inclusion–exclusion (Möbius inversion) over subsets of variables. What distinguishes decompositions of this kind is how the variables outside the subset are treated. In the functional ANOVA decomposition, in partial dependence, and in Shapley values as usually computed, they are averaged over a population. Here they are set to the base cell. This is the *anchored decomposition* of numerical analysis [@sobol1969multidimensional; @kuo2010decompositions], and corresponds to the baseline form of Shapley values [@sundararajan2020many]. That one change is why the tables depend only on the model and the base cell, and not on the book.
+# Rigorous Development
+In this section we prove the key result show that it meets the stated requirements.
+
+## Model form
+Suppose we have a loss model of the form
+
+$$ y(\mathbf{x}) = f_0 + \sum_i f_i(x_i) + \sum_{i<j} f_{ij}(x_i, x_j) + \sum_{i<j<k} f_{ijk}(x_i, x_j, x_k) + \cdots = \sum_{T \in \mathcal{T}} f_T(x_T) $$
+
+where $\mathcal{T}$ is the collection of variable sets that appear as terms in the model, with the constant written as $f_\emptyset = f_0$.
+
+We will assume that this is the "best" model we can construct given our data, fit metrics, and any other constraints. In general, the functions $f_T$ will not work as rating tables primarily because of locality concerns:
+
+1.  They may not be registered to the base level.
+2.  They may not "move" independently of each other, meaning that the rating information for a set of variables $S$ is not completely contained within the term $f_S$.
+
+For the purpose of discussing the second requirement, we will now define a rating plan more rigorously by first elaborating the requirements.
+
+-   **Fidelity.** We are entrusting the model to account for credibility, accuracy, and balance and require the rating plan to faithfully recapitulate the model, and therefore should assign the same risk relativities to policies as the model does and have the same class balance. That is, the model is both necessary and sufficient to define the rating plan. A rating plan that reproduces the model’s predictions exactly necessarily preserves its class and aggregate balance and its prediction errors on the same experience. The representation therefore inherits the model’s empirical strengths and limitations. However, empirical adequacy does not determine how predictions should be organized into a base rate and separate tables, or how individual table entries should be interpreted. Stated mathematically:
+
+$$
+y(\mathbf{x}) = \sum_{T \in \mathcal{T}} f_T(x_T) = \sum_{S \subseteq [p]} g_S(x_S),
+$$ {#eq-model-from-g}
+
+-   **Transparency.** In practice, regulators are mostly concerned about preventing rates from being excessive, inadequate, or unfairly discriminatory. Transparency requires that every number in the rating plan can be traced to specific terms, characteristics, or predictions of the model. Stated mathematically:
+
+The rate tables $r_S(x_S)$ are functions *only* of the model variables $(x_1, x_2, \dots, x_p)$ and model terms $f_T$.
+
+-   **Locality.** A rating plan built on a product (or sum) of rating tables accumulates in isolated increments that can be individually examined and critiqued. Each table is looked up by its own variables alone, and the tables combine in any order to give the rate. For the tables to be modular, i.e. separately interpretable, we need a strong requirement. A table indexed by a set of variables $S$ is intended to measure the effect of moving every variable in $S$ away from the baseline to a target value. If any of them remains at baseline, this movement has not occurred, so the incremental effect represented by $r_S$ must vanish. Therefore, locality requires that:
+
+$$ r_S(\mathbf{x}_S) = 1 \quad \text{whenever } x_i = b_i \text{ for some } i \in S. $$
+
+Note that this property implies two other properties which we might call *local consistency* (every table is neutral at its own base cell, $r_S(\mathbf{b}_S) = 1$) and *global consistency* (the product of all the tables at the base cell is 1), which ensure that we recover the base rate, $\mu(\mathbf{b}) = r_0$.
+
+Thus, locality implies a corollary property, we can call "Base Neutrality:" Every rating table is neutral (does not affect the rate) when any variable that table references is at the base level.
+
+-    **Mix Independence.** Where Bailey and Simon, Chalk, and others talks about predictive stability, we think the most rigorous way to address this concern is by talking about mix independence. The loss model underlying a rating plan gives us the distribution for the loss, $y$, conditioned on the rating variables, $x_i$: $P(Y | \mathbf{X})$. The joint distribution of losses and rating variables, $P(,\mathbf{X}Y) = P(Y|\mathbf{X})P(\mathbf{X})$, requires knowing the prior distribution $P(\mathbf{X})$, i.e. the mix. A rating table that is "reliable" should depend only on $P(Y|\mathbf{X})$ and not $P(Y,\mathbf{X})$.
+
+We assume that losses are driven by some data generating process (DGP) that depends on the characteristics of the insured entity and policy holder---say the combination of (house, owner, location) or (car, driver). If the marketing department begins targeting different customer bases, the mix, i.e. $P(\mathbf{X})$ would change, but DGP, i.e. $P(Y|\mathbf{X})$---the risk due to a particular person driving a particular car, or a particular house constructed a particular way standing in a particular climate---would not.
+
+Although we may *fit* our model using empirical data, to ensure our rating tables are mix-independent, we must require that they can be calculated without any reference to the empirical experience or book on which the model was tuned. In other words, we want the rating plan to depend only on the data generating process (DGP), not the book. This fundamentally excludes empirical rate relativities, but also excludes many explainable ML concepts. Functional ANOVA, (standard) Shapley values, partial relativities, ICE plots and other diagnostics are all calculated by averaging over a particular mix. Empirical relativities (cross ref to introduction) $R_i(v) = \bar{y}_i(v)/\bar{y}$ are implicitly tied to the book mix. But, even if traditional relativities are calculated from the model output rather than empirically, they can still pick up mix effects due to averaging.
 
 It's worthwhile understanding why we need two sums in the term-wise form. The outer sum runs over every model term $f_T$ that contains all of the variables in $S$, because any of those terms could be contributing (leaking) information that belongs in the table $g_S$. The inner sum works on one particular term $f_T$: it runs over every subset $R$ of $S$, setting the variables in $R$ to their actual values $x_R$ and the remaining variables in $T$ to their base values, and applies the sign $(-1)^{|S| - |R|}$. The variables in $T$ that are not in $S$ stay at base throughout.
 
@@ -368,7 +330,7 @@ If tables with the three properties exist, they must be these.
 
 1.  $\mathbb{B}_{-S}$ sets every variable outside $S$ to a constant, so $g_S$ depends only on $x_S$.
 2.  By the expansion identity @eq-expansion, $y = \sum_{S} \mathbb{B}_{-S}\Delta_S\, y = \sum_{S} g_S$.
-3.  For $i \in S$, $\mathbb{B}_i\, g_S = \mathbb{B}_{-S}\,\Deklta_{S \smallsetminus \{i\}}\,(\mathbb{B}_i\Delta_i)\, y = 0$.
+3.  For $i \in S$, $\mathbb{B}_i\, g_S = \mathbb{B}_{-S}\,\Delta_{S \smallsetminus \{i\}}\,(\mathbb{B}_i\Delta_i)\, y = 0$.
 
 So the tables exist and are unique.
 

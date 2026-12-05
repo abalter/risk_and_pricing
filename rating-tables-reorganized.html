@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Ariel Balter, Ph.D." />
+  <title>Rating Tables from Any Model</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+div.csl-bib-body { }
+div.csl-entry {
+clear: both;
+margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+margin-left:2em;
+text-indent:-2em;
+}
+div.csl-left-margin {
+min-width:2em;
+float:left;
+}
+div.csl-right-inline {
+margin-left:2em;
+padding-left:1em;
+}
+div.csl-indent {
+margin-left: 2em;
+} </style>
+  <style type="text/css">:root{color-scheme:light;--ink:#202d37;--muted:#566876;--accent:#175d70;--line:#d7e0e2}
+html{background:#f1f3f2;scroll-behavior:smooth}
+body{max-width:920px;margin:38px auto 70px;padding:46px 58px 60px;background:#fff;color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.68;box-shadow:0 3px 24px #1635410b}
+header{border-top:5px solid var(--accent);padding-top:24px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+h1,h2,h3,nav,.subtitle,.author{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header h1.title{font-size:2.3rem;line-height:1.16;margin:0 0 12px;border:0;padding:0;letter-spacing:-.04em}
+.subtitle{font-size:1rem;color:var(--muted);margin:8px 0}
+.author{font-size:.95rem;color:var(--muted);margin:12px 0 0}
+h1{font-size:1.55rem;line-height:1.3;margin-top:2.5em;padding-top:.6em;border-top:1px solid var(--line)}
+h2{font-size:1.18rem;line-height:1.4;margin-top:1.85em;color:var(--accent)}
+p{margin:.95em 0}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+nav#TOC{background:#f4f8f8;border:1px solid var(--line);padding:20px 25px;margin:28px 0 36px;font-size:.88rem;line-height:1.6}
+nav#TOC ul{padding-left:22px;margin:5px 0}
+nav#TOC>ul{padding-left:18px}
+table{width:100%;border-collapse:collapse;font-size:.93rem;line-height:1.5;margin:25px 0}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-family:system-ui,sans-serif;background:#edf4f5;color:#234c59;font-weight:600}
+tr:nth-child(even) td{background:#f8faf9}
+math{font-size:1.04em}
+span.math.display{display:block;overflow-x:auto;padding:12px 4px;margin:12px 0;text-align:center}
+span.math.display math{margin:auto}
+li{margin:.45em 0}
+li p{margin:.65em 0}
+.csl-entry{padding-left:1.7em;text-indent:-1.7em;margin-bottom:1em;font-size:.92rem}
+blockquote{border-left:3px solid var(--accent);padding-left:20px;color:var(--muted)}
+@media(max-width:760px){body{margin:0;padding:28px 20px 45px;font-size:17px;box-shadow:none}header h1.title{font-size:1.9rem}table{font-size:.84rem}th,td{padding:8px}}
+@media print{html{background:#fff}body{max-width:none;margin:0;padding:0;box-shadow:none;font-size:11pt;line-height:1.5}nav#TOC{font-size:9pt;break-after:page}h1,h2{break-after:avoid}table,span.math.display{break-inside:avoid}a{color:inherit}}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Rating Tables from Any Model</h1>
+<p class="subtitle">Proposed reorganization for review</p>
+<p class="author">Ariel Balter, Ph.D.</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#abstract" id="toc-abstract">Abstract</a></li>
+<li><a href="#from-a-loss-model-to-a-rating-plan" id="toc-from-a-loss-model-to-a-rating-plan"><span class="toc-section-number">1</span> From a loss model to a rating
+plan</a></li>
+<li><a href="#sec-construction" id="toc-sec-construction"><span class="toc-section-number">2</span> The construction from model
+predictions</a>
+<ul>
+<li><a href="#two-variables" id="toc-two-variables"><span class="toc-section-number">2.1</span> Two variables</a></li>
+</ul></li>
+<li><a href="#sec-requirements" id="toc-sec-requirements"><span class="toc-section-number">3</span> Why these tables? Requirements and
+identifiability</a>
+<ul>
+<li><a href="#why-locality-needs-an-allocation-condition" id="toc-why-locality-needs-an-allocation-condition"><span class="toc-section-number">3.1</span> Why locality needs an allocation
+condition</a></li>
+<li><a href="#existence-and-uniqueness" id="toc-existence-and-uniqueness"><span class="toc-section-number">3.2</span> Existence and uniqueness</a></li>
+</ul></li>
+<li><a href="#sec-terms" id="toc-sec-terms"><span class="toc-section-number">4</span> Connection to fitted model
+terms</a></li>
+<li><a href="#sec-glm" id="toc-sec-glm"><span class="toc-section-number">5</span> GLM tables as a special case</a>
+<ul>
+<li><a href="#when-smooth-terms-need-rebasing" id="toc-when-smooth-terms-need-rebasing"><span class="toc-section-number">5.1</span> When smooth terms need
+rebasing</a></li>
+<li><a href="#a-continuous-variable-example" id="toc-a-continuous-variable-example"><span class="toc-section-number">5.2</span> A continuous-variable
+example</a></li>
+</ul></li>
+<li><a href="#sec-comparisons" id="toc-sec-comparisons"><span class="toc-section-number">6</span> Relation to averaged decomposition
+and Shapley attribution</a></li>
+<li><a href="#sec-practice" id="toc-sec-practice"><span class="toc-section-number">7</span> Practical scope and limitations</a>
+<ul>
+<li><a href="#exactness-and-table-complexity" id="toc-exactness-and-table-complexity"><span class="toc-section-number">7.1</span> Exactness and table
+complexity</a></li>
+<li><a href="#model-adequacy-base-choice-and-support" id="toc-model-adequacy-base-choice-and-support"><span class="toc-section-number">7.2</span> Model adequacy, base choice, and
+support</a></li>
+<li><a href="#mix-independence-and-overall-rate-level" id="toc-mix-independence-and-overall-rate-level"><span class="toc-section-number">7.3</span> Mix independence and overall rate
+level</a></li>
+<li><a href="#intentionally-restricted-plans" id="toc-intentionally-restricted-plans"><span class="toc-section-number">7.4</span> Intentionally restricted
+plans</a></li>
+</ul></li>
+<li><a href="#conclusion" id="toc-conclusion"><span class="toc-section-number">8</span> Conclusion</a></li>
+<li><a href="#sec-proof" id="toc-sec-proof">Appendix A: A short
+proof</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul>
+</nav>
+<!--
+Proposed editorial revision of rating-tables-from-any-model(1).qmd.
+The construction is presented before the extended discussion of requirements.
+All five practical requirements are retained in one place. The three conditions
+used in the uniqueness argument are distinguished from their consequences.
+The anchored decomposition and its general uniqueness theorem are attributed
+to existing work. Examples are algebraic illustrations, not empirical results.
+The source-and-structure-notes.txt file records the principal editorial changes,
+source locations, and claims that still need research before submission.
+-->
+<h1 class="unnumbered" id="abstract">Abstract</h1>
+<p>A fitted loss model provides predictions, but a table-based rating
+plan also requires a base rate and an allocation of those predictions
+among main-effect and interaction tables. That allocation is generally
+ambiguous: different tables can produce identical rates. We apply the
+anchored functional decomposition to construct rating tables directly
+from model predictions. The tables reproduce the model exactly, depend
+only on their indexed variables, and are neutral whenever any indexed
+variable is at its chosen base level. These three conditions determine
+the tables uniquely. The explicit construction makes each entry
+traceable to model predictions and requires no reference portfolio once
+the model and base cell are fixed. Familiar GLM coefficient tables arise
+as a special case when their fitted terms already satisfy the base
+conditions. We distinguish the proposed rating interpretation from
+averaged functional ANOVA and policy-level Shapley attribution, and
+discuss the limits imposed by interaction complexity and model
+support.</p>
+<h1 data-number="1" id="from-a-loss-model-to-a-rating-plan"><span class="header-section-number">1</span> From a loss model to a rating
+plan</h1>
+<p>A table-based rating plan expresses a policy’s rate as a base rate
+multiplied by factors selected from tables. Each table is indexed by one
+or more rating variables. A fitted loss model, in contrast, supplies a
+prediction for a policy without necessarily supplying that table
+structure. This paper asks how to pass from the prediction function to a
+set of rating tables without changing its predictions.</p>
+<p>GLM references give familiar examples of this passage. With a log
+link and reference-level coding, exponentiated categorical coefficients
+become rating factors, and the exponentiated intercept gives the
+prediction at the base case. Anderson et al. <span class="citation" data-cites="anderson2007guide">(<a href="#ref-anderson2007guide" role="doc-biblioref">2007, paras. 1.122–1.130</a>)</span> and Goldburd
+et al. <span class="citation" data-cites="goldburd2025glm">(<a href="#ref-goldburd2025glm" role="doc-biblioref">2025, secs.
+2.4.2–2.4.3</a>)</span> explain this construction. They also discuss
+interactions and the interpretation of effects relative to a base. The
+question here is how to state the conditions behind that construction
+and apply them to a fitted prediction function in general.</p>
+<p>The convenience of this familiar case can obscure a distinction
+between a fitted model term and a rating table. Base-aligned coding can
+make them coincide, while a different coding, transformation, or
+centering convention can separate them. A spline or GAM term, for
+example, need not be zero at the intended rating base. Regularization
+does not itself destroy the correspondence when the term structure
+retains that property. The general task is to recover a common rating
+interpretation after fitting, without requiring the fitting
+representation to coincide with the rating representation.</p>
+<p>The difficulty is not simply the absence of convenient coefficients.
+Even a model written as main effects plus interactions can admit
+different allocations of the same prediction among those terms.
+Lengerich et al. <span class="citation" data-cites="lengerich2020purifying">(<a href="#ref-lengerich2020purifying" role="doc-biblioref">2020</a>)</span>
+examine this identifiability problem and its consequences for
+interpretation. For rating, the allocation matters because each table is
+intended to represent a particular adjustment relative to specified base
+levels.</p>
+<p>The construction below gives an exact answer. Evaluate the model with
+selected variables at the policy’s values and the remaining variables at
+base; differences among those evaluations produce the tables.
+Main-effect tables represent changes from the base policy, and
+interaction tables represent the additional adjustment beyond the
+effects of their proper subsets.</p>
+<p>The underlying mathematics is the established anchored decomposition.
+Kuo et al. <span class="citation" data-cites="kuo2010decompositions">(<a href="#ref-kuo2010decompositions" role="doc-biblioref">2010</a>)</span>
+give a general treatment that includes both anchored and averaged ANOVA
+decompositions and their uniqueness. Our purpose is to give that result
+a rating interpretation: specify the relevant requirements, show how
+they select a representation, connect familiar GLM examples to the
+general construction, and explain its practical scope. The decomposition
+does not establish the actuarial adequacy of the fitted model or
+guarantee that a resulting collection of tables is manageable for a
+filing.</p>
+<h1 data-number="2" id="sec-construction"><span class="header-section-number">2</span> The construction from model
+predictions</h1>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu(\mathbf{x})&gt;0</annotation></semantics></math>
+be a fitted expected loss-cost function of rating variables
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{x}=(x_1,\ldots,x_p)</annotation></semantics></math>.
+Fix a base cell
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐛</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>b</mi><mi>p</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf{b}=(b_1,\ldots,b_p)</annotation></semantics></math>.
+We assume the model is defined at every combination used below; a
+product domain
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝒳</mi><mn>1</mn></msub><mo>×</mo><mi>⋯</mi><mo>×</mo><msub><mi>𝒳</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">\mathcal{X}_1\times\cdots\times\mathcal{X}_p</annotation></semantics></math>
+is sufficient.</p>
+<p>For a multiplicative plan, work with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo>log</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">y=\log\mu</annotation></semantics></math>.
+For an additive plan, the same construction can be applied directly to a
+real-valued prediction function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.
+Write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>p</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">[p]=\{1,\ldots,p\}</annotation></semantics></math>
+and let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>S</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_S</annotation></semantics></math>
+denote the variables indexed by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>⊆</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">S\subseteq[p]</annotation></semantics></math>.
+The notation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>R</mi></msub><mo>,</mo><msub><mi>𝐛</mi><mrow><mi>−</mi><mi>R</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y(\mathbf{x}_R,\mathbf{b}_{-R})</annotation></semantics></math>
+means that the variables in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+retain their policy values and every other variable is set to base.</p>
+<p>Define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>S</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mrow><mi>R</mi><mo>⊆</mo><mi>S</mi></mrow></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>R</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow></msup><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>R</mi></msub><mo>,</mo><msub><mi>𝐛</mi><mrow><mi>−</mi><mi>R</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+g_S(\mathbf{x}_S)
+=
+\sum_{R\subseteq S}
+(-1)^{|S|-|R|}
+y(\mathbf{x}_R,\mathbf{b}_{-R}).
+</annotation></semantics></math></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mi>∅</mi></mrow><annotation encoding="application/x-tex">S=\emptyset</annotation></semantics></math>,
+this is the constant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>∅</mi></msub><mo>=</mo><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐛</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">g_\emptyset=y(\mathbf{b})</annotation></semantics></math>.
+The functions satisfy</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mrow><mi>S</mi><mo>⊆</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow></munder><msub><mi>g</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>S</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y(\mathbf{x})=\sum_{S\subseteq[p]}g_S(\mathbf{x}_S).
+</annotation></semantics></math></p>
+<p>On the log scale, exponentiating gives the multiplicative rating
+plan</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>r</mi><mn>0</mn></msub><munder><mo>∏</mo><mrow><mi>∅</mi><mo>≠</mo><mi>S</mi><mo>⊆</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow></munder><msub><mi>r</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>S</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>r</mi><mn>0</mn></msub><mo>=</mo><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐛</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>r</mi><mi>S</mi></msub><mo>=</mo><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>g</mi><mi>S</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mu(\mathbf{x})
+=r_0\prod_{\emptyset\ne S\subseteq[p]}r_S(\mathbf{x}_S),
+\qquad
+r_0=\mu(\mathbf{b}),\quad r_S=\exp(g_S).
+</annotation></semantics></math></p>
+<p>At discrete rating levels, each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>S</mi></msub><annotation encoding="application/x-tex">r_S</annotation></semantics></math>
+can be stored as a table with one row for each combination of levels in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>.
+Continuous variables define factor functions; a finite tabulation
+reproduces them exactly at the tabulated values, while interpolation or
+grouping is a further modeling choice.</p>
+<h2 data-number="2.1" id="two-variables"><span class="header-section-number">2.1</span> Two variables</h2>
+<p>With two variables, the construction requires only the following
+baseline comparisons:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>r</mi><mn>0</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>r</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>r</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>r</mi><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mfrac><mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+r_0&amp;=\mu(b_1,b_2),\\
+r_1(x_1)&amp;=\frac{\mu(x_1,b_2)}{\mu(b_1,b_2)},\\
+r_2(x_2)&amp;=\frac{\mu(b_1,x_2)}{\mu(b_1,b_2)},\\
+r_{12}(x_1,x_2)&amp;=
+\frac{\mu(x_1,x_2)\mu(b_1,b_2)}
+{\mu(x_1,b_2)\mu(b_1,x_2)}.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>The main effects compare each variable’s value with base while the
+other variable remains at base. The interaction is the correction needed
+after those two factors have been applied.</p>
+<p>For illustration, suppose a model predicts the following loss costs.
+These are hypothetical predictions, not observed experience.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable 2</th>
+<th style="text-align: right;">Variable 1 at base</th>
+<th style="text-align: right;">Variable 1 at another level</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">At base</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">At another level</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">210</td>
+</tr>
+</tbody>
+</table>
+<p>The base rate is 100. The two main-effect factors are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.20</mn><annotation encoding="application/x-tex">1.20</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.50</mn><annotation encoding="application/x-tex">1.50</annotation></semantics></math>.
+Their product with the base rate gives 180, so the interaction factor
+for the jointly off-base cell is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>210</mn><mi>/</mi><mn>180</mn><mo>=</mo><mn>7</mn><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">210/180=7/6</annotation></semantics></math>.
+The resulting rate is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>×</mo><mn>1.20</mn><mo>×</mo><mn>1.50</mn><mo>×</mo><mfrac><mn>7</mn><mn>6</mn></mfrac><mo>=</mo><mn>210</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+100\times1.20\times1.50\times\frac76=210.
+</annotation></semantics></math></p>
+<p>The interaction factor is one throughout its base row and base
+column. This is the two-variable mechanism behind the general
+construction. Anderson et al. <span class="citation" data-cites="anderson2007guide">(<a href="#ref-anderson2007guide" role="doc-biblioref">2007, paras. 2.80–2.83</a>)</span> illustrate the
+same type of representation when they convert a complete two-factor
+table into main effects and an additional interaction table.</p>
+<h1 data-number="3" id="sec-requirements"><span class="header-section-number">3</span> Why these tables? Requirements
+and identifiability</h1>
+<p>Actuarial criteria for rating relativities have long emphasized
+balance, credibility, and agreement with observed experience <span class="citation" data-cites="bailey1960twostudies">(<a href="#ref-bailey1960twostudies" role="doc-biblioref">Bailey and Simon
+1960</a>)</span>. Broader principles of risk classification address
+homogeneity, credibility, and predictive stability <span class="citation" data-cites="aaa1980riskclassification">(<a href="#ref-aaa1980riskclassification" role="doc-biblioref">American
+Academy of Actuaries 1980</a>)</span>. In a model-based process, these
+statistical considerations guide the development and validation of the
+fitted loss model.</p>
+<p>Representing that model as tables presents a further problem. A plan
+that reproduces every model prediction has the same prediction errors
+and the same class and aggregate balance on the same experience. It
+preserves the model’s empirical strengths and limitations. Empirical
+adequacy, however, does not specify how predictions should be allocated
+among tables or how an individual entry should be interpreted. We
+therefore take the fitted model as given and state five requirements for
+its table representation.</p>
+<ol type="1">
+<li><p><strong>Fidelity.</strong> The plan reproduces the model for
+every policy cell:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mrow><mi>S</mi><mo>⊆</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow></munder><msub><mi>g</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>S</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y(\mathbf{x})=\sum_{S\subseteq[p]}g_S(\mathbf{x}_S).
+</annotation></semantics></math></p></li>
+<li><p><strong>Transparency.</strong> Each entry has an explicit,
+reproducible interpretation in terms of the model’s predictions and the
+chosen base levels. A reviewer can examine how the entry was obtained
+and how it contributes to the final rate. This is a practical objective
+of the representation, not a claim that an arbitrary underlying model
+becomes easy to explain.</p></li>
+<li><p><strong>Locality.</strong> A table indexed by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+depends only on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>S</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_S</annotation></semantics></math>.
+Its entry can be selected without consulting policy variables outside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+the values of other tables, or an accumulated rate. A variable may occur
+in several tables because it may participate in several
+interactions.</p></li>
+<li><p><strong>Base neutrality.</strong> Every nonconstant table is
+neutral whenever any of its indexed variables is at base:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>S</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">if </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mi>b</mi><mi>i</mi></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> for some </mtext><mspace width="0.333em"></mspace></mrow><mi>i</mi><mo>∈</mo><mi>S</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+g_S(\mathbf{x}_S)=0
+\quad\text{if }x_i=b_i\text{ for some }i\in S.
+</annotation></semantics></math></p>
+<p>On the multiplicative scale, the neutral value is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>S</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">r_S=1</annotation></semantics></math>.
+For a two-way table this condition applies to the whole base row and
+base column, not only their intersection.</p></li>
+<li><p><strong>Mix independence.</strong> Given the fitted model and
+fixed base cell, the tables require no reference portfolio or exposure
+distribution. Two books using the same prediction function and base cell
+receive the same tables. This condition concerns the representation
+after fitting; it does not assert that the fitted model is independent
+of its training data or that it equals the true data-generating
+process.</p></li>
+</ol>
+<p>These requirements serve different roles. Fidelity concerns the final
+predictions; locality concerns the inputs to each table; and base
+neutrality fixes the allocation of effects among tables whose variable
+sets overlap. Those three conditions determine the tables uniquely. The
+explicit formula then supplies traceability and shows mix independence.
+The practical requirements need not be logically independent axioms.</p>
+<h2 data-number="3.1" id="why-locality-needs-an-allocation-condition"><span class="header-section-number">3.1</span> Why locality needs an
+allocation condition</h2>
+<p>Consider a representation</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msub><mi>g</mi><mn>0</mn></msub><mo>+</mo><msub><mi>g</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>g</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>g</mi><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y=g_0+g_1(x_1)+g_2(x_2)+g_{12}(x_1,x_2).
+</annotation></semantics></math></p>
+<p>For any function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h(x_1)</annotation></semantics></math>,
+the replacements</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>g</mi><mo accent="true">̃</mo></mover><mn>1</mn></msub><mo>=</mo><msub><mi>g</mi><mn>1</mn></msub><mo>+</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>g</mi><mo accent="true">̃</mo></mover><mn>12</mn></msub><mo>=</mo><msub><mi>g</mi><mn>12</mn></msub><mo>−</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\widetilde g_1=g_1+h(x_1),
+\qquad
+\widetilde g_{12}=g_{12}-h(x_1)
+</annotation></semantics></math></p>
+<p>leave every prediction unchanged and preserve locality. They
+nonetheless move a one-variable effect into the interaction table. Even
+choosing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h(b_1)=0</annotation></semantics></math>
+preserves neutrality at the complete base cell while leaving this
+ambiguity.</p>
+<p>Base neutrality along each base face removes it. If the original
+tables satisfy the condition, then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>g</mi><mo accent="true">̃</mo></mover><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widetilde g_{12}(x_1,b_2)=-h(x_1).
+</annotation></semantics></math></p>
+<p>The altered interaction would contribute an adjustment when only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>
+has moved from base. It therefore fails the intended interpretation of
+an additional joint effect. This is the rating version of the
+identifiability concern studied by Lengerich et al. <span class="citation" data-cites="lengerich2020purifying">(<a href="#ref-lengerich2020purifying" role="doc-biblioref">2020</a>)</span>, with a baseline condition in
+place of their distribution-based centering conditions.</p>
+<p>The resulting separation has a useful operational meaning. If only
+variables in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+differ from base, then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>U</mi></msub><mo>,</mo><msub><mi>𝐛</mi><mrow><mi>−</mi><mi>U</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mrow><mi>S</mi><mo>⊆</mo><mi>U</mi></mrow></munder><msub><mi>g</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>S</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y(\mathbf{x}_U,\mathbf{b}_{-U})
+=\sum_{S\subseteq U}g_S(\mathbf{x}_S).
+</annotation></semantics></math></p>
+<p>Every other table vanishes and the remaining tables retain their
+values. For a policy with only one off-base variable, its entire
+departure from the base prediction is assigned to that variable’s
+one-way table. Locality and base neutrality together provide this
+modularity. They do not imply statistical independence among variables
+or among table values across a portfolio.</p>
+<h2 data-number="3.2" id="existence-and-uniqueness"><span class="header-section-number">3.2</span> Existence and uniqueness</h2>
+<p><strong>Proposition (anchored decomposition for rating).</strong> For
+any real-valued prediction function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+on a product domain and any fixed base cell
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐛</mi><annotation encoding="application/x-tex">\mathbf{b}</annotation></semantics></math>,
+the construction in <a href="#sec-construction">Section 2</a> is the
+unique family of functions satisfying fidelity, locality, and base
+neutrality.</p>
+<p>This is a specialization of the general decomposition and uniqueness
+result of Kuo et al. <span class="citation" data-cites="kuo2010decompositions">(<a href="#ref-kuo2010decompositions" role="doc-biblioref">2010</a>, theorem 2.1)</span>. A short proof in the
+present notation appears in <a href="#sec-proof">Appendix A</a>. For a
+positive model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>,
+applying the proposition to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo>log</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">y=\log\mu</annotation></semantics></math>
+gives the unique positive multiplicative representation under the same
+conditions.</p>
+<p>Mix independence follows both from the formula and from uniqueness:
+if two reference books produced different families for the same model
+and base cell, the two families could not both satisfy the three
+defining conditions.</p>
+<h1 data-number="4" id="sec-terms"><span class="header-section-number">4</span> Connection to fitted model
+terms</h1>
+<p>The construction uses predictions and does not require a model to
+expose its internal terms. When the chosen additive-scale function does
+have a representation</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mrow><mi>T</mi><mo>∈</mo><mi>𝒯</mi></mrow></munder><msub><mi>f</mi><mi>T</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>T</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+y(\mathbf{x})=\sum_{T\in\mathcal{T}}f_T(\mathbf{x}_T),
+</annotation></semantics></math></p>
+<p>where the constant is indexed by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>∅</mi></mrow><annotation encoding="application/x-tex">T=\emptyset</annotation></semantics></math>,
+the tables can also be written as</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>S</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi>T</mi><mo>∈</mo><mi>𝒯</mi></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi>T</mi><mo>⊇</mo><mi>S</mi></mrow></mtd></mtr></mtable></munder><munder><mo>∑</mo><mrow><mi>R</mi><mo>⊆</mo><mi>S</mi></mrow></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>R</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow></msup><msub><mi>f</mi><mi>T</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>R</mi></msub><mo>,</mo><msub><mi>𝐛</mi><mrow><mi>T</mi><mo>\</mo><mi>R</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+g_S(\mathbf{x}_S)
+=
+\sum_{\substack{T\in\mathcal{T}\\T\supseteq S}}
+\sum_{R\subseteq S}(-1)^{|S|-|R|}
+f_T(\mathbf{x}_R,\mathbf{b}_{T\setminus R}).
+</annotation></semantics></math></p>
+<p>Every model term containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+can contribute to its table. Terms not containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+cancel under differencing. Consequently, a table can be nonzero only if
+its variable set is contained in some model term. The result is an upper
+bound on which tables are needed; cancellations can make additional
+tables zero.</p>
+<p>For example, if</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msub><mi>f</mi><mn>0</mn></msub><mo>+</mo><msub><mi>f</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>f</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>f</mi><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+y=f_0+f_1(x_1)+f_2(x_2)+f_{12}(x_1,x_2),
+</annotation></semantics></math></p>
+<p>then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>g</mi><mn>0</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>f</mi><mn>0</mn></msub><mo>+</mo><msub><mi>f</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>f</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>f</mi><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>g</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>f</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>f</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>f</mi><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>f</mi><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>g</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>f</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>f</mi><mn>2</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>f</mi><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>f</mi><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>g</mi><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>f</mi><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>f</mi><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mspace width="2.0em"></mspace><mo>−</mo><msub><mi>f</mi><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>f</mi><mn>12</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+g_0&amp;=f_0+f_1(b_1)+f_2(b_2)+f_{12}(b_1,b_2),\\
+g_1(x_1)&amp;=f_1(x_1)-f_1(b_1)
+             +f_{12}(x_1,b_2)-f_{12}(b_1,b_2),\\
+g_2(x_2)&amp;=f_2(x_2)-f_2(b_2)
+             +f_{12}(b_1,x_2)-f_{12}(b_1,b_2),\\
+g_{12}(x_1,x_2)&amp;=f_{12}(x_1,x_2)-f_{12}(x_1,b_2)\\
+&amp;\qquad-f_{12}(b_1,x_2)+f_{12}(b_1,b_2).
+\end{aligned}
+</annotation></semantics></math></p>
+<p>The one-way table includes any variation in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mn>12</mn></msub><annotation encoding="application/x-tex">f_{12}</annotation></semantics></math>
+that remains when the other variable is at base. The interaction table
+contains the remainder after those baseline effects have been removed.
+Thus, a fitted model term and a rating table need not be the same
+function.</p>
+<h1 data-number="5" id="sec-glm"><span class="header-section-number">5</span> GLM tables as a special case</h1>
+<p>The usual coefficient-based construction works when the fitted terms
+already satisfy the base conditions. A sufficient setup is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><munder><mo>∑</mo><mrow><mi>∅</mi><mo>≠</mo><mi>T</mi><mo>⊆</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow></munder><munder><mo>∑</mo><mi>α</mi></munder><msub><mi>β</mi><mrow><mi>T</mi><mo>,</mo><mi>α</mi></mrow></msub><munder><mo>∏</mo><mrow><mi>i</mi><mo>∈</mo><mi>T</mi></mrow></munder><msub><mi>ψ</mi><mrow><mi>i</mi><mo>,</mo><msub><mi>α</mi><mi>i</mi></msub></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>ψ</mi><mrow><mi>i</mi><mo>,</mo><msub><mi>α</mi><mi>i</mi></msub></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y(\mathbf{x})=\beta_0+
+\sum_{\emptyset\ne T\subseteq[p]}
+\sum_{\alpha}\beta_{T,\alpha}
+\prod_{i\in T}\psi_{i,\alpha_i}(x_i),
+\qquad
+\psi_{i,\alpha_i}(b_i)=0.
+</annotation></semantics></math></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+indexes the basis products used for a given variable set.
+Treatment-coded categorical indicators vanish at their reference level.
+Continuous predictors can likewise be measured from their chosen bases,
+for example as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i-b_i</annotation></semantics></math>
+or, for positive variables,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mi>/</mi><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\log(x_i/b_i)</annotation></semantics></math>.</p>
+<p>Every nonconstant term then vanishes whenever any of its variables is
+at base. Since the terms already satisfy fidelity, locality, and base
+neutrality, uniqueness gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>T</mi></msub><mo>=</mo><msub><mi>f</mi><mi>T</mi></msub></mrow><annotation encoding="application/x-tex">g_T=f_T</annotation></semantics></math>
+after terms with the same variable set are grouped. In a log-link model,
+exponentiating these grouped terms gives the factors directly. For a
+treatment-coded categorical main effect, the selected coefficient is the
+table entry on the log scale. For a continuous effect, the coefficient
+parameterizes a factor function rather than being the whole table.</p>
+<p>More generally, suppose the grouped terms
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>T</mi></msub><annotation encoding="application/x-tex">f_T</annotation></semantics></math>
+already sum to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+and depend only on their indexed variables. They are the
+baseline-relative tables if and only if every nonconstant term satisfies
+base neutrality. This is the theoretical criterion behind the direct use
+of coefficients: the fitted representation must already obey the
+normalization required of the tables. Zero-at-base basis functions
+provide a sufficient way to ensure it.</p>
+<p>This recovers specific constructions in the actuarial references.
+Anderson et al. <span class="citation" data-cites="anderson2007guide">(<a href="#ref-anderson2007guide" role="doc-biblioref">2007, paras. 1.127–1.130</a> and 2.80–2.83)</span>
+use omitted reference levels and neutral base rows and columns. Goldburd
+et al. <span class="citation" data-cites="goldburd2025glm">(<a href="#ref-goldburd2025glm" role="doc-biblioref">2025, sec. 2.4.2</a>
+and 5.6)</span> explain exponentiated categorical coefficients and
+additional interaction effects. Holmes and Casotto <span class="citation" data-cites="holmes2025lasso">(<a href="#ref-holmes2025lasso" role="doc-biblioref">2025, sec.
+1.5</a>)</span> give a direct coefficient-to-table example. These are
+instances of the same base conditions.</p>
+<h2 data-number="5.1" id="when-smooth-terms-need-rebasing"><span class="header-section-number">5.1</span> When smooth terms need
+rebasing</h2>
+<p>The criterion concerns the fitted functions, regardless of how they
+were estimated. A penalty can change estimates while leaving the
+required base conditions intact.</p>
+<p>The issue for general smooth terms is their normalization. For
+example, a term constrained to average zero over a reference set of
+observations may still have
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f_i(b_i)\ne0</annotation></semantics></math>.
+In an additive GAM without interactions,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>f</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+y(\mathbf{x})=\beta_0+\sum_i f_i(x_i),
+</annotation></semantics></math></p>
+<p>the corresponding anchored tables are simply</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mn>0</mn></msub><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>f</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>g</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>f</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>f</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+g_0=\beta_0+\sum_i f_i(b_i),
+\qquad
+g_i(x_i)=f_i(x_i)-f_i(b_i).
+</annotation></semantics></math></p>
+<p>Thus a smooth term can be converted into a table by subtracting its
+value at base and moving that value into the base rate. Interaction
+smooths require the additional redistribution described by the term-wise
+formula. The decomposition restores a baseline-relative table
+representation while preserving the already fitted prediction
+function.</p>
+<h2 data-number="5.2" id="a-continuous-variable-example"><span class="header-section-number">5.2</span> A continuous-variable
+example</h2>
+<p>Goldburd et al. <span class="citation" data-cites="goldburd2025glm">(<a href="#ref-goldburd2025glm" role="doc-biblioref">2025, sec. 5.6.2</a>, pp. 58–61)</span> discuss an
+interaction between sprinkler status and logged amount of insurance. An
+uncentered predictor makes the main sprinkler coefficient refer to an
+amount of insurance of one dollar. They show that replacing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">\log A</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mi>/</mi><msub><mi>A</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\log(A/A_0)</annotation></semantics></math>
+gives the main effect its intended interpretation at the base amount
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mn>0</mn></msub><annotation encoding="application/x-tex">A_0</annotation></semantics></math>.</p>
+<p>The general construction makes this adjustment explicit without
+requiring a refit. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s=0</annotation></semantics></math>
+denote the base sprinkler status and write the relevant part of a fitted
+predictor as</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo>,</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>β</mi><mi>s</mi></msub><mi>s</mi><mo>+</mo><msub><mi>β</mi><mi>A</mi></msub><mo>log</mo><mi>A</mi><mo>+</mo><msub><mi>β</mi><mrow><mi>s</mi><mi>A</mi></mrow></msub><mi>s</mi><mo>log</mo><mi>A</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y(s,A)=\beta_0+\beta_s s+\beta_A\log A+\beta_{sA}s\log A.
+</annotation></semantics></math></p>
+<p>At base cell
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>A</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,A_0)</annotation></semantics></math>,
+its tables are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>g</mi><mn>0</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>β</mi><mn>0</mn></msub><mo>+</mo><msub><mi>β</mi><mi>A</mi></msub><mo>log</mo><msub><mi>A</mi><mn>0</mn></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>g</mi><mi>s</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>β</mi><mi>s</mi></msub><mo>+</mo><msub><mi>β</mi><mrow><mi>s</mi><mi>A</mi></mrow></msub><mo>log</mo><msub><mi>A</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>s</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>g</mi><mi>A</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>β</mi><mi>A</mi></msub><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mi>/</mi><msub><mi>A</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>g</mi><mrow><mi>s</mi><mi>A</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mo>,</mo><mi>A</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>β</mi><mrow><mi>s</mi><mi>A</mi></mrow></msub><mi>s</mi><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mi>/</mi><msub><mi>A</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+g_0&amp;=\beta_0+\beta_A\log A_0,\\
+g_s(s)&amp;=(\beta_s+\beta_{sA}\log A_0)s,\\
+g_A(A)&amp;=\beta_A\log(A/A_0),\\
+g_{sA}(s,A)&amp;=\beta_{sA}s\log(A/A_0).
+\end{aligned}
+</annotation></semantics></math></p>
+<p>Both the intercept and the main sprinkler effect absorb contributions
+evaluated at the chosen base amount. The interaction is now zero when
+either
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s=0</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msub><mi>A</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">A=A_0</annotation></semantics></math>.</p>
+<p>Werner and Modlin <span class="citation" data-cites="werner2010basic">(<a href="#ref-werner2010basic" role="doc-biblioref">2010, chap. 10</a>, pp. 178–179)</span> introduce
+the base level and describe effects with other variables held constant;
+footnote 35 also refers to holding them at base. The distinction matters
+when interactions are present. In the model above, the log relativity
+for sprinkler status at a fixed amount
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>s</mi></msub><mo>+</mo><msub><mi>β</mi><mrow><mi>s</mi><mi>A</mi></mrow></msub><mo>log</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">\beta_s+\beta_{sA}\log A</annotation></semantics></math>;
+its value at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mn>0</mn></msub><annotation encoding="application/x-tex">A_0</annotation></semantics></math>
+is the particular comparison represented by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>s</mi></msub><annotation encoding="application/x-tex">g_s</annotation></semantics></math>.</p>
+<p>The general result therefore explains when fitted terms may be read
+directly as tables and supplies the required transformation when they
+cannot. It does not require a particular coding or fitting algorithm. In
+particular, the familiar treatment-coded construction is a sufficient
+special case, not a restriction on which fitted prediction functions can
+be represented.</p>
+<h1 data-number="6" id="sec-comparisons"><span class="header-section-number">6</span> Relation to averaged
+decomposition and Shapley attribution</h1>
+<p>Anchored and averaged functional decompositions both resolve an
+allocation problem. In the classical product-measure ANOVA construction,
+a component is centered by integration over a specified reference
+distribution. In the anchored construction, it is centered by evaluation
+at specified base values <span class="citation" data-cites="kuo2010decompositions">(<a href="#ref-kuo2010decompositions" role="doc-biblioref">Kuo et al. 2010</a>)</span>. The interpretation of
+a main effect or interaction therefore depends on the convention used to
+define it.</p>
+<p>The general operator form makes the connection precise. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℙ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbb{P}_i</annotation></semantics></math>
+removes variable
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+the components are formed using products of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℙ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbb{P}_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝕀</mi><mo>−</mo><msub><mi>ℙ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbb{I}-\mathbb{P}_i</annotation></semantics></math>.
+Anchoring chooses evaluation at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>i</mi></msub><annotation encoding="application/x-tex">b_i</annotation></semantics></math>.
+Classical averaged ANOVA chooses integration under a fixed product
+reference measure. Generalized distribution-based decompositions also
+address dependent inputs; the simple product-operator comparison should
+not be read as a claim that all functional ANOVA requires independent
+observed variables <span class="citation" data-cites="lengerich2020purifying">(<a href="#ref-lengerich2020purifying" role="doc-biblioref">Lengerich et al.
+2020</a>)</span>.</p>
+<p>For rating, anchoring gives the base policy a direct role and makes
+the tables independent of a reference distribution once the model and
+base are fixed. Averaged components depend on their chosen distribution.
+If that distribution is updated with the book mix, their values can
+change even when the prediction function does not. A permanently fixed
+reference distribution would avoid that particular source of drift,
+while still being an additional input to the representation.</p>
+<p>Shapley attribution addresses a different output: one contribution
+per variable for an individual prediction. The choice of baseline or
+distribution is part of the definition of the attribution method <span class="citation" data-cites="sundararajan2020many">(<a href="#ref-sundararajan2020many" role="doc-biblioref">Sundararajan and
+Najmi 2020</a>)</span>. For the baseline game
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>R</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>R</mi></msub><mo>,</mo><msub><mi>𝐛</mi><mrow><mi>−</mi><mi>R</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">v(R)=y(\mathbf{x}_R,\mathbf{b}_{-R})</annotation></semantics></math>,
+the anchored components yield</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϕ</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mrow><mi>S</mi><mo>∋</mo><mi>i</mi></mrow></munder><mfrac><mrow><msub><mi>g</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>S</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>ϕ</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐛</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\phi_i(\mathbf{x})
+=\sum_{S\ni i}\frac{g_S(\mathbf{x}_S)}{|S|},
+\qquad
+\sum_i\phi_i(\mathbf{x})=y(\mathbf{x})-y(\mathbf{b}).
+</annotation></semantics></math></p>
+<p>The identity follows by splitting each nonconstant component equally
+among its variables. It is specific to this baseline game; other
+definitions of Shapley attribution require their own value
+functions.</p>
+<p>With interactions,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϕ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\phi_i</annotation></semantics></math>
+generally depends on other policy variables as well as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>.
+It is then not a one-way lookup table for variable
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+even though the contributions reconstruct a prediction exactly. This
+distinguishes explaining a particular premium from constructing reusable
+rating tables.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Representation</th>
+<th style="text-align: left;">Interpretation of components</th>
+<th style="text-align: left;">Additional reference input</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Anchored tables</td>
+<td style="text-align: left;">Baseline-relative effects, with joint
+corrections beyond proper subsets</td>
+<td style="text-align: left;">Fixed base cell</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Averaged functional decomposition</td>
+<td style="text-align: left;">Effects centered under a reference
+distribution</td>
+<td style="text-align: left;">Reference distribution</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Baseline Shapley attribution</td>
+<td style="text-align: left;">Each variable’s allocated share of a
+policy’s difference from base</td>
+<td style="text-align: left;">Fixed base cell and baseline value
+function</td>
+</tr>
+</tbody>
+</table>
+<h1 data-number="7" id="sec-practice"><span class="header-section-number">7</span> Practical scope and
+limitations</h1>
+<h2 data-number="7.1" id="exactness-and-table-complexity"><span class="header-section-number">7.1</span> Exactness and table
+complexity</h2>
+<p>The construction exists for any function on the specified domain, but
+an arbitrary
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-variable
+model may require all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>p</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^p-1</annotation></semantics></math>
+nonconstant tables, including high-order interactions. Existence and
+exact reconstruction alone do not make that representation convenient to
+inspect or file.</p>
+<p>When
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+is a sum of terms involving small variable sets, the term-wise formula
+limits the possible nonzero tables to subsets of those sets. This
+statement concerns the scale being decomposed. For a multiplicative plan
+that scale is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">\log\mu</annotation></semantics></math>.
+A low-order additive structure for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+need not remain low-order after taking its logarithm.</p>
+<p>A table entry for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow></msup><annotation encoding="application/x-tex">2^{|S|}</annotation></semantics></math>
+baseline evaluations in the direct formula; evaluations can be reused
+across entries and tables. This is a local computation count, not a
+guarantee that enumerating an entire plan is inexpensive.</p>
+<h2 data-number="7.2" id="model-adequacy-base-choice-and-support"><span class="header-section-number">7.2</span> Model adequacy, base choice,
+and support</h2>
+<p>The tables inherit the fitted model’s predictions. They do not
+establish credibility, correct misspecification, or turn model contrasts
+into causal effects. Model validation and actuarial judgment remain
+necessary. The distinction between fitting and representation also
+allows uncertainty estimation, regularization, and credibility
+procedures to be handled at the model stage.</p>
+<p>Base choice determines the interpretation of the factors.
+Re-expressing a fixed prediction function at a different anchor changes
+the tables but preserves every prediction. This is different from
+changing reference coding and refitting a model. Holmes and Casotto
+<span class="citation" data-cites="holmes2025lasso">(<a href="#ref-holmes2025lasso" role="doc-biblioref">2025, sec. 3.4.1</a>,
+p. 24)</span> note that changing a categorical base in a penalized fit
+can change its predictions. The invariance claimed here is conditional
+on retaining the same fitted function.</p>
+<p>Choosing base levels with substantial support can aid interpretation,
+but high marginal exposure at each chosen level does not ensure that
+their joint base cell or all required hybrid cells are well supported.
+The construction evaluates combinations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>R</mi></msub><mo>,</mo><msub><mi>𝐛</mi><mrow><mi>−</mi><mi>R</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mathbf{x}_R,\mathbf{b}_{-R})</annotation></semantics></math>
+that may be rare, absent, or impossible in the intended population.
+Their validity and the model’s behavior there require explicit
+consideration.</p>
+<h2 data-number="7.3" id="mix-independence-and-overall-rate-level"><span class="header-section-number">7.3</span> Mix independence and overall
+rate level</h2>
+<p>Mix independence is conditional on both the model and the anchor.
+Refitting after a change in business mix can change the model and hence
+the tables. Updating a base-selection rule can likewise change the
+anchor.</p>
+<p>The population average of a fixed prediction function can change as
+the book changes even when its tables do not. A constant level
+adjustment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c&gt;0</annotation></semantics></math>
+multiplies the base rate by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+and leaves the nonconstant multiplicative factors unchanged. Such
+calibration is separate from the baseline decomposition. Chalk et al.
+<span class="citation" data-cites="chalk2026glms">(<a href="#ref-chalk2026glms" role="doc-biblioref">2026, sec. 3.7</a>,
+p. 25)</span> likewise distinguish the overall rate level from
+classification relativities.</p>
+<h2 data-number="7.4" id="intentionally-restricted-plans"><span class="header-section-number">7.4</span> Intentionally restricted
+plans</h2>
+<p>Suppose a plan retains components indexed by a family
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝒦</mi><annotation encoding="application/x-tex">\mathcal{K}</annotation></semantics></math>,
+including the constant component, and drops the others. Its
+additive-scale error is exactly the sum of the omitted components:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mover><mi>y</mi><mo accent="true">̃</mo></mover><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mrow><mi>S</mi><mo>∉</mo><mi>𝒦</mi></mrow></munder><msub><mi>g</mi><mi>S</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝐱</mi><mi>S</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y(\mathbf{x})-\widetilde y(\mathbf{x})
+=
+\sum_{S\notin\mathcal{K}}g_S(\mathbf{x}_S).
+</annotation></semantics></math></p>
+<p>If all tables through order
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+are retained, the restriction identity shows that the plan remains exact
+for every policy with at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+off-base variables. This is a statement about baseline faces of the
+function, not a guarantee of small error across the book.</p>
+<p>If the sum of the absolute omitted components is at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
+at a policy, then its log-scale error is at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
+and its multiplicative prediction ratio lies between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>−</mi><mi>ϵ</mi></mrow></msup><annotation encoding="application/x-tex">e^{-\epsilon}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mi>ϵ</mi></msup><annotation encoding="application/x-tex">e^\epsilon</annotation></semantics></math>.
+Several individually small omitted tables can accumulate, so their
+combined effect must be assessed.</p>
+<p>The tables can therefore support model comparison and decisions about
+interaction complexity. Their magnitudes can be summarized over a
+declared domain or portfolio. Portfolio weighting belongs to that
+summary and does not alter the unweighted table entries.</p>
+<h1 data-number="8" id="conclusion"><span class="header-section-number">8</span> Conclusion</h1>
+<p>The passage from a fitted loss model to rating tables is an
+allocation problem as well as a prediction problem. Fidelity and lookup
+by indexed variables leave freedom to move effects between tables.
+Requiring every table to be neutral whenever any of its variables is at
+base removes that freedom.</p>
+<p>The anchored decomposition supplies the unique representation under
+these conditions. It can be calculated directly from predictions, its
+entries have explicit baseline-relative interpretations, and it needs no
+reference portfolio once the fitted model and base cell are fixed. The
+familiar GLM construction is recovered whenever the fitted terms already
+satisfy the same conditions.</p>
+<p>The result gives a common language for coefficient-based and
+model-agnostic rating tables. Its practical value depends on the
+adequacy of the model, the support for the chosen baseline comparisons,
+and the number and order of the tables required. These considerations
+remain distinct from the exact existence and uniqueness result.</p>
+<p>In particular, model fitting and rating representation can use
+different parameterizations. A model can be fitted using the coding,
+regularization, and smoothing methods suited to estimation, then
+expressed as baseline-relative rating tables by the same
+construction.</p>
+<p>Imposing the base conditions during estimation could make the fitted
+terms themselves the rating tables. The interaction of such constraints
+with penalties, partial pooling, and hierarchical estimation is a
+separate question for future work.</p>
+<h1 class="unnumbered" id="sec-proof">Appendix A: A short proof</h1>
+<p>This proof specializes the commuting-projection argument of Kuo et
+al. <span class="citation" data-cites="kuo2010decompositions">(<a href="#ref-kuo2010decompositions" role="doc-biblioref">2010</a>)</span>
+to evaluation at the rating base.</p>
+<p>Define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝔹</mi><mi>i</mi></msub><mi>F</mi><mo>=</mo><mi>F</mi><msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">|</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mi>b</mi><mi>i</mi></msub></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>Δ</mi><mi>i</mi></msub><mo>=</mo><mi>𝕀</mi><mo>−</mo><msub><mi>𝔹</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbb{B}_iF=F\big|_{x_i=b_i},
+\qquad
+\Delta_i=\mathbb{I}-\mathbb{B}_i.
+</annotation></semantics></math></p>
+<p>For a set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Δ</mi><mi>S</mi></msub><mo>=</mo><msub><mo>∏</mo><mrow><mi>i</mi><mo>∈</mo><mi>S</mi></mrow></msub><msub><mi>Δ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\Delta_S=\prod_{i\in S}\Delta_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝔹</mi><mrow><mi>−</mi><mi>S</mi></mrow></msub><mo>=</mo><msub><mo>∏</mo><mrow><mi>j</mi><mo>∉</mo><mi>S</mi></mrow></msub><msub><mi>𝔹</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\mathbb{B}_{-S}=\prod_{j\notin S}\mathbb{B}_j</annotation></semantics></math>.
+Operators acting on different variables commute. Also
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>𝔹</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><msub><mi>𝔹</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbb{B}_i^2=\mathbb{B}_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝔹</mi><mi>i</mi></msub><msub><mi>Δ</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbb{B}_i\Delta_i=0</annotation></semantics></math>.</p>
+<p>For existence, expand</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝕀</mi><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>p</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝔹</mi><mi>i</mi></msub><mo>+</mo><msub><mi>Δ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mrow><mi>S</mi><mo>⊆</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow></munder><msub><mi>𝔹</mi><mrow><mi>−</mi><mi>S</mi></mrow></msub><msub><mi>Δ</mi><mi>S</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbb{I}
+=\prod_{i=1}^p(\mathbb{B}_i+\Delta_i)
+=\sum_{S\subseteq[p]}\mathbb{B}_{-S}\Delta_S.
+</annotation></semantics></math></p>
+<p>Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>S</mi></msub><mo>=</mo><msub><mi>𝔹</mi><mrow><mi>−</mi><mi>S</mi></mrow></msub><msub><mi>Δ</mi><mi>S</mi></msub><mi>y</mi></mrow><annotation encoding="application/x-tex">g_S=\mathbb{B}_{-S}\Delta_Sy</annotation></semantics></math>
+sums to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.
+It depends only on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐱</mi><mi>S</mi></msub><annotation encoding="application/x-tex">\mathbf{x}_S</annotation></semantics></math>
+because all other variables have been set to base. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>∈</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">i\in S</annotation></semantics></math>,
+then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝔹</mi><mi>i</mi></msub><msub><mi>g</mi><mi>S</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbb{B}_ig_S=0</annotation></semantics></math>
+because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝔹</mi><mi>i</mi></msub><msub><mi>Δ</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbb{B}_i\Delta_i=0</annotation></semantics></math>,
+establishing base neutrality. Expanding the differences yields the
+explicit formula in <a href="#sec-construction">Section 2</a>.</p>
+<p>For uniqueness, suppose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msub><mo>∑</mo><mi>T</mi></msub><msub><mi>h</mi><mi>T</mi></msub></mrow><annotation encoding="application/x-tex">y=\sum_T h_T</annotation></semantics></math>
+is any family satisfying fidelity, locality, and base neutrality. Apply
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝔹</mi><mrow><mi>−</mi><mi>S</mi></mrow></msub><msub><mi>Δ</mi><mi>S</mi></msub></mrow><annotation encoding="application/x-tex">\mathbb{B}_{-S}\Delta_S</annotation></semantics></math>
+to this sum. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>⊈</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">S\not\subseteq T</annotation></semantics></math>,
+some
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Δ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\Delta_i</annotation></semantics></math>
+acts on a function independent of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+and gives zero. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>⊈</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">T\not\subseteq S</annotation></semantics></math>,
+some
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝔹</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mathbb{B}_j</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>∈</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">j\in T</annotation></semantics></math>
+acts on a base-neutral table and gives zero. Only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">T=S</annotation></semantics></math>
+survives. Locality and base neutrality leave that term unchanged, so</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>S</mi></msub><mo>=</mo><msub><mi>𝔹</mi><mrow><mi>−</mi><mi>S</mi></mrow></msub><msub><mi>Δ</mi><mi>S</mi></msub><mi>y</mi><mo>=</mo><msub><mi>g</mi><mi>S</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+h_S=\mathbb{B}_{-S}\Delta_Sy=g_S.
+</annotation></semantics></math></p>
+<p>The family therefore exists and is unique.</p>
+<p>Linearity gives the term-wise formula:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Δ</mi><mi>S</mi></msub><msub><mi>f</mi><mi>T</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta_Sf_T=0</annotation></semantics></math>
+unless
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>⊆</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">S\subseteq T</annotation></semantics></math>,
+and operators setting variables outside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+to base leave
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>T</mi></msub><annotation encoding="application/x-tex">f_T</annotation></semantics></math>
+unchanged.</p>
+<h1 class="unnumbered" id="references">References</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-aaa1980riskclassification" class="csl-entry" role="listitem">
+American Academy of Actuaries. 1980. <span>“Risk Classification
+Statement of Principles.”</span> American Academy of Actuaries. <a href="https://actuary.org/wp-content/uploads/2025/05/journal_1980.pdf">https://actuary.org/wp-content/uploads/2025/05/journal_1980.pdf</a>.
+</div>
+<div id="ref-anderson2007guide" class="csl-entry" role="listitem">
+Anderson, Duncan, Sholom Feldblum, Claudine Modlin, Doris Schirmacher,
+Ernesto Schirmacher, and Neeza Thandi. 2007. <span>“A Practitioner’s
+Guide to Generalized Linear Models.”</span>
+</div>
+<div id="ref-bailey1960twostudies" class="csl-entry" role="listitem">
+Bailey, Robert A., and LeRoy J. Simon. 1960. <span>“Two Studies in
+Automobile Insurance Ratemaking.”</span> <em>Proceedings of the Casualty
+Actuarial Society</em> 47: 1–19. <a href="https://www.casact.org/sites/default/files/database/proceed_proceed60_60001.pdf">https://www.casact.org/sites/default/files/database/proceed_proceed60_60001.pdf</a>.
+</div>
+<div id="ref-chalk2026glms" class="csl-entry" role="listitem">
+Chalk, Alan, David Deacon, Montserrat Guillen, and Max Martinelli. 2026.
+<em>From <span>GLMs</span> to Comprehensive Insurance Pricing:
+Techniques and Challenges</em>. CAS Monograph Series 16. Casualty
+Actuarial Society. <a href="https://www.casact.org/publications-research/publications/flagship-publications/cas-monographs/monograph-no-16">https://www.casact.org/publications-research/publications/flagship-publications/cas-monographs/monograph-no-16</a>.
+</div>
+<div id="ref-goldburd2025glm" class="csl-entry" role="listitem">
+Goldburd, Mark, Anand Khare, Dan Tevet, and Dmitriy Guller. 2025.
+<em>Generalized Linear Models for Insurance Rating</em>. 2nd ed. CAS
+Monograph Series 5. Casualty Actuarial Society.
+</div>
+<div id="ref-holmes2025lasso" class="csl-entry" role="listitem">
+Holmes, Thomas, and Mattia Casotto. 2025. <em>Penalized Regression and
+Lasso Credibility</em>. CAS Monograph Series 13. Casualty Actuarial
+Society.
+</div>
+<div id="ref-kuo2010decompositions" class="csl-entry" role="listitem">
+Kuo, Frances Y., Ian H. Sloan, Grzegorz W. Wasilkowski, and Henryk
+Woźniakowski. 2010. <span>“On Decompositions of Multivariate
+Functions.”</span> <em>Mathematics of Computation</em> 79 (270): 953–66.
+<a href="https://doi.org/10.1090/S0025-5718-09-02319-9">https://doi.org/10.1090/S0025-5718-09-02319-9</a>.
+</div>
+<div id="ref-lengerich2020purifying" class="csl-entry" role="listitem">
+Lengerich, Benjamin, Sarah Tan, Chun-Hao Chang, Giles Hooker, and Rich
+Caruana. 2020. <span>“Purifying Interaction Effects with the Functional
+<span>ANOVA</span>: An Efficient Algorithm for Recovering Identifiable
+Additive Models.”</span> In <em>Proceedings of the Twenty Third
+International Conference on Artificial Intelligence and Statistics</em>,
+108:2402–12. Proceedings of Machine Learning Research. <a href="https://proceedings.mlr.press/v108/lengerich20a.html">https://proceedings.mlr.press/v108/lengerich20a.html</a>.
+</div>
+<div id="ref-sundararajan2020many" class="csl-entry" role="listitem">
+Sundararajan, Mukund, and Amir Najmi. 2020. <span>“The Many Shapley
+Values for Model Explanation.”</span> In <em>Proceedings of the 37th
+International Conference on Machine Learning</em>, 119:9269–78.
+Proceedings of Machine Learning Research. <a href="https://proceedings.mlr.press/v119/sundararajan20b.html">https://proceedings.mlr.press/v119/sundararajan20b.html</a>.
+</div>
+<div id="ref-werner2010basic" class="csl-entry" role="listitem">
+Werner, Geoff, and Claudine Modlin. 2010. <em>Basic Ratemaking</em>. 4th
+ed. Casualty Actuarial Society.
+</div>
+</div>
+</body>
+</html>

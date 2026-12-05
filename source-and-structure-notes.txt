@@ -1,0 +1,236 @@
+SOURCE AND STRUCTURE NOTES
+Proposed reorganization of "Rating Tables from Any Model"
+
+Purpose
+
+This is a proposed narrative revision, not a final submission or an assessment
+of priority across the actuarial literature. It makes the construction visible
+early, retains all five practical requirements, and makes the known anchored
+decomposition carry the general mathematics. The original uploaded drafts and
+bibliography have not been overwritten.
+
+The paper's central question
+
+Given a fitted prediction function and chosen base levels, what conditions
+determine its allocation into reusable main-effect and interaction tables?
+
+Proposed reading order
+
+1. State the rating problem and preview the answer.
+2. Give the model-evaluation formula and a small two-variable example.
+3. Explain the practical requirements and the allocation ambiguity they resolve.
+4. State uniqueness once, referring to Kuo et al.; put the short proof at the end.
+5. Derive the term-wise formula and recover standard GLM constructions.
+6. Compare averaging and attribution methods after the main contribution is clear.
+7. Discuss complexity, support, calibration, and deliberately restricted plans.
+
+Changes from the supplied draft
+
+- Removed duplicated requirements, theorem statements, and closing editing notes.
+- Replaced the opening history survey with a short statement of the practical task.
+- Retained fidelity, transparency, locality, base neutrality, and mix independence.
+- Reserved locality for lookup by indexed variables. Base neutrality now fixes
+  the allocation among overlapping variable sets.
+- Kept transparency as an operational goal; exact reconstruction alone is not
+  treated as a proof of practical interpretability or regulatory acceptability.
+- Described mix independence conditional on the fitted function and fixed anchor,
+  without identifying that function with the true data-generating process.
+- Attributed the general existence and uniqueness mathematics to established
+  anchored decomposition theory.
+- Replaced a broad criticism of actuarial practice with specific, cited examples
+  of constructions that the general result recovers.
+- Kept one two-variable term-wise expansion. The long three-variable expansions
+  can be restored as supplementary examples if readers need them.
+- Removed the blanket statements that functional ANOVA and Shapley methods
+  require independent observed variables.
+- Limited the Shapley formula to the explicitly defined baseline game.
+- Qualified sparsity statements by the scale being decomposed.
+- Distinguished continuous factor functions from finite lookup tables.
+- Made the paper's practical arc explicit: base-aligned fitted terms can be
+  rating tables directly; other parameterizations may require transformation;
+  anchored decomposition recovers the same rating interpretation after fitting.
+- Added the exact criterion for grouped fitted terms to already be the tables:
+  given their locality and reconstruction, this happens if and only if all
+  nonconstant terms satisfy base neutrality.
+- Distinguished regularization from centering. A penalty does not by itself
+  prevent treatment-coded coefficients from being valid baseline factors.
+  An average-centered spline can need rebasing even in an additive GAM.
+- Kept imposing constraints during fitting, and their interaction with penalties,
+  pooling, and hierarchical estimation, as future work rather than a new task
+  the current paper needs to solve.
+
+Source locations
+
+Page numbers below are printed page numbers. PDF positions are also given
+because the uploads have different front-matter offsets.
+
+ANDERSON ET AL.
+A Practitioner's Guide to Generalized Linear Models.
+Third edition, February 2007, color version.
+Uploaded file: a practiioners guide to glms.pdf
+
+  Paragraphs 1.122-1.130, printed/PDF pp. 30-32:
+  Alternative parameterizations, the intercept, omitted reference categories,
+  and identifiability. Paragraph 1.129 explains neutral base factors and
+  identifies the intercept with the prediction for the all-base policy.
+
+  Paragraphs 2.80-2.83, printed/PDF p. 64:
+  A complete two-factor table is represented as two main-effect tables and
+  an additional interaction table. The displayed interaction has neutral
+  base row and column and reproduces the complete table.
+
+  Use in the manuscript:
+  This is the strongest direct precursor for the two-variable rating
+  representation. It should be acknowledged explicitly. It is evidence
+  that the proposed method unifies existing constructions, not evidence
+  that the literature overlooks identifiability or interactions entirely.
+
+GOLDBURD, KHARE, TEVET, AND GULLER
+Generalized Linear Models for Insurance Rating.
+CAS Monograph 5, second edition, 2025 revision.
+Uploaded file: 05-Goldburd-Khare-Tevet.pdf
+
+  Section 2.4.2, printed pp. 12-14 / PDF pp. 22-24:
+  Reference-level indicator coding and construction of factor tables by
+  exponentiating coefficients; base-level factor equals one.
+
+  Section 2.4.3, printed pp. 15-16 / PDF pp. 25-26:
+  Changing the categorical base changes coefficient comparisons and their
+  uncertainty summaries, while the equivalent unpenalized model preserves
+  predictions.
+
+  Sections 5.6 and 5.6.1, printed pp. 55-58 / PDF pp. 65-68:
+  Interaction effects beyond main effects, including explicit categorical
+  indicator products.
+
+  Section 5.6.2, printed pp. 58-61 / PDF pp. 68-71:
+  Sprinkler status interacting with log amount of insurance. An apparently
+  positive main sprinkler effect is a comparison at AOI = 1. Using
+  log(AOI/base AOI) restores the intended baseline interpretation.
+  The top of printed p. 61 also links centered predictors to the intercept
+  representing the base case.
+
+  Use in the manuscript:
+  The continuous-variable example is particularly valuable. Its rebasing
+  is recovered algebraically from the general decomposition, with no refit
+  needed to re-express a fixed prediction function.
+
+WERNER AND MODLIN
+Basic Ratemaking.
+Fourth edition, October 2010.
+Uploaded file: Basic Ratemaking.pdf
+
+  Chapter 10, printed pp. 178-179 / PDF pp. 190-191:
+  The vehicle-symbol example defines a base level, assigns its differential
+  to one, and explains considering the remaining model variables.
+  Footnote 35 equates the wording "all other variables being constant"
+  and "all other variables at the base level."
+
+  Use in the manuscript:
+  Discuss that equivalence within its main-effects setting. With interactions,
+  a comparison at arbitrary fixed values is different from the particular
+  comparison at the base cell. The revised draft illustrates the distinction
+  with an equation rather than treating the passage as a general error.
+
+  Edition correction:
+  The supplied file is the fourth edition (2010), not the 2016 edition
+  named in the earlier manuscript. The revised bibliography matches this file.
+
+HOLMES AND CASOTTO
+Penalized Regression and Lasso Credibility.
+CAS Monograph 13, 2025 revision.
+Uploaded file: CAS_Monograph_13_2025_revision.pdf
+
+  Sections 1.3 and 1.5, printed pp. 5-7 / PDF pp. 15-17:
+  The log link factors the predictor multiplicatively. The fire-extinguisher
+  and home-age example explicitly translates coefficients into rating tables.
+
+  Section 3.4.1, printed p. 24 / PDF p. 34:
+  The categorical base is also relevant to lasso shrinkage. The text notes
+  that selecting a different base can change the predictions of a penalized
+  fit, unlike an equivalent reparameterization of an unpenalized GLM.
+
+  Use in the manuscript:
+  Separate the anchor used to express a fitted model from the reference
+  coding used during penalized estimation. A fixed-function decomposition
+  is valid for a penalized model without claiming refitting invariance.
+
+CHALK ET AL.
+From GLMs to Comprehensive Insurance Pricing: Techniques and Challenges.
+CAS Monograph 16, published 25 February 2026.
+Uploaded file: CAS_Monograph-16_From_GLMs.pdf
+
+  Section 3.5, printed pp. 18-19 / PDF pp. 30-31:
+  Reference categories and calculation of a prediction from the coefficients.
+
+  Section 3.6, printed p. 20 / PDF p. 32:
+  The interpretability difficulty of using tree-based models for rating.
+
+  Section 3.7, printed p. 25 / PDF p. 37:
+  Separation of overall rate level from classification relativities.
+
+  Use in the manuscript:
+  Contemporary context and the separate role of aggregate calibration.
+  The passages reviewed are not presented as evidence for a blanket claim
+  that all modern actuarial guides use only GLMs.
+
+  Date correction:
+  Its copyright page says 2025. CAS's publication announcement is dated
+  25 February 2026, so the bibliography uses 2026.
+  https://www.casact.org/article/new-exam-8-cas-monograph-available
+
+KUO ET AL.
+On decompositions of multivariate functions.
+Mathematics of Computation 79 (2010), 953-966.
+
+  Theorem 2.1 gives the commuting-projection construction and uniqueness.
+  Example 2.3 gives the anchored specialization in the elaborated author
+  version used in this conversation.
+  https://web.maths.unsw.edu.au/~fkuo/pubs/ksww09-decomp.pdf
+
+  The rating proposition and short proof are presented as a specialization
+  of this existing theory. Verify theorem numbering against the exact
+  journal version selected for the final submission.
+
+LENGERICH ET AL.
+Purifying Interaction Effects with the Functional ANOVA:
+An Efficient Algorithm for Recovering Identifiable Additive Models.
+AISTATS 2020, PMLR 108, 2402-2412.
+
+  Sections 1 and 3-4 explain the non-identifiability of main effects and
+  interactions and their distribution-based resolution.
+  https://proceedings.mlr.press/v108/lengerich20a.html
+
+  The connection to this manuscript is the allocation/interpretation problem.
+  Anchoring and distribution-based centering provide different conventions
+  for resolving it. Their interpretations should be compared without claiming
+  that one convention discovers the only meaningful definition of interaction.
+
+What still needs work before submission
+
+1. Literature priority:
+   The source review supports the stated connections. It does not establish
+   that no actuarial source has previously stated an equivalent characterization.
+   The revised draft avoids that universal absence claim.
+
+2. Practical demonstration:
+   A reproducible GAM or small tree-model example would show what readers gain
+   beyond standard GLM parameterization. The worked example is illustrative only.
+
+3. Application domain:
+   Specify whether the target implementation uses categorical rating cells,
+   continuous factor functions, or interpolation over a grid. Exactness claims
+   must refer to the domain actually represented.
+
+4. Support and feasibility:
+   Explain how the anchor and hybrid evaluation cells are selected and checked.
+   A high-exposure level for each variable does not guarantee support for their
+   joint combinations.
+
+5. Uncertainty:
+   The current result is conditional on a fitted function. Uncertainty in table
+   entries and inference across fitted models need a separate treatment.
+
+6. Filing:
+   Traceability, table complexity, and actuarial justification should be discussed
+   concretely. An exact decomposition alone is not a regulatory approval result.

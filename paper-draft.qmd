@@ -1,5 +1,6 @@
 ---
-title: "Rating Tables from Any Model"
+title: "A Base-Anchored Representation of Fitted Loss Models"
+subtitle: "Rating Tables from Any Model"
 author: "Ariel Balter, Ph.D."
 date: today
 date-format: long
@@ -10,185 +11,132 @@ format:
     toc-depth: 2
     toc-title: "Table of Contents"
     toc-location: left
+bibliography: rating-tables-reorganized.bib
 ---
+
+# Abstract
+
+Modern loss models produce predictions through increasingly diverse fitting methods and internal representations. But a useful actuarial interpretation requires consistent definitions of baseline risk, individual rating effects, and interactions. A model's own terms do not, in general, supply these, because different allocations among main effects and interactions (i.e. different coding schemes) can give identical predictions. We show that when a model is combined with a chosen base level, the anchored functional decomposition provides an exact and unique set of rate relativities, each of which depends only on its own variables, is neutral whenever any of them is at base, and requires no reference portfolio. We suggest that the resulting relativity functions provide common objects for inspecting and comparing fitted models across model families. Relativities read directly from GLM coefficients in which the fitted model already satisfies the base conditions are a special case. In general, the base-anchored functions evaluated for a given policy are the actual rate relativities, which supports their use in existing rating plans and regulatory review. We give a constructive derivation and discuss the limits imposed by interaction order and model support.
 
 # Introduction
 
-## Why Rating Tables
+> "The public wants two things from insurance regulators. They want solvent insurers who are financially able to make good on the promises they have made and they want insurers to treat policyholders and claimants fairly."
+([@naic2011stateinsurance])
 
-> "The public wants two things from insurance regulators. They want solvent insurers who are financially able to make good on the promises they have made and they want insurers to treat policyholders and claimants fairly." — NAIC, [*History of Insurance Regulation*](https://content.naic.org/sites/default/files/inline-files/topics_white_paper_hist_ins_reg.pdf), p. 3
+Insurance is a bet on risk. To know how much to bet on an unknown risk, it's natural to compare how risky it is to a known risk. Underwriters and actuaries calculate the risk or cost of a policy by comparing it to an established base level. This has led to the concept of rating tables comprised of "risk relativities," which are so fundamental to the industry that they are regulated and must be filed with the state.
 
-Insurance is a gamble. Intuitively, this means calculating the risk or cost of a policy relative to a base level. This has led to the concept of rating tables comprised of "risk relativities," which are so fundamental to the industry that they are regulated and must be filed with the state.
+Even as insurance modelers and regulators embrace recent advances in modeling frameworks, rating plans are still filed as a base rate with tables of rating factors [@werner2010basic; @ca2026priorapproval], and for GLMs the NAIC asks regulators to compare model-indicated, current, and selected relativities for each rating characteristic [@naic2025modelreview, item C.3.a, p. 43]. Its appendices for regularized GLMs and GAMs repeat that item unchanged [pp. 85, 110]. The appendix for tree-based models does not. It asks instead for support connecting the model's indicated values to the selected rates [p. 134], and for partial dependence, accumulated local effects, or Shapley plots for every variable [p. 151]. Those measures average over a portfolio, so they describe the model and the book together. The per-variable relativity that regulators review for every other model family has no agreed counterpart for trees. This paper supplies one, together with the interaction tables needed to make it exact.
 
-The traditional way of calculating relativities was directly from data on past losses. The one-way relativity for variable $i$ at value $v$, in a book of records $k = 1, \dots, n$ with observed loss cost $y_k$ and exposure $ee_k$, is
+In contrast, relativity functions derived from the anchored functional decomposition of Kuo et al. are uniquely defined and have a number of valuable (see table 1). As a result, we propose using them as a canonical, transparent, and comparable way to represent loss models and create rating plans.
 
-$$
-R_i(v) \;=\; \frac{\bar{y}_i(v)}{\bar{y}}
-\;=\; \frac{\displaystyle\sum_{k:\, x_{ik} = v} ee_k\, y_k \Big/ \sum_{k:\, x_{ik} = v} ee_k}{\displaystyle\sum_{k} ee_k\, y_k \Big/ \sum_{k} ee_k},
-$$
+| Contribution | Practical value |
+|------------------------------------|------------------------------------|
+| **Unique allocation under specified base conditions** | Main effects and interactions have defined meanings, rather than meanings inherited from a fitting package’s parameterization. |
+| **Exact reproduction of predictions** | The representation preserves the fitted model’s rates when all required components are retained. |
+| **Applicability across model families** | GLMs, GAMs, trees, and pooled or regularized models can be inspected through the same mathematical objects. |
+| **Independence from a reference portfolio after fitting** | Holding the fitted function and base cell fixed, changing the portfolio used for inspection does not change the decomposition. |
 
-the exposure-weighted average loss cost among records with $x_i = v$, divided by the same average over the whole book. Relative to a base level $b$ instead of the book average, use $\bar{y}_i(v) / \bar{y}_i(b)$.
+# What Makes a Rating Plan
 
-It was always understood that one-way relativities are confounded by relationships between variables, i.e. the relativity for one variable depends on how the other variables happen to be distributed in the book. Calculating multi-way relativities can eliminate confounding, but generate more noise due to
-
-Along the way, "minimum bias" methods were developed, which were ultimately found to coincide with GLM coefficients. This led to the idea of creating rating tables from GLM models. Because a linear model controls for the other variables, the coefficients represent the effect of each variable taken *ceteris paribus*, all other things being equal.
-
-```{=html}
-<!--
-Then bring things up to date in Nov 2026.
-Turning to Shapley values for explainable ML. Black boxes.
-What Shapley values explain, and whether that is sufficient for rating tables.
--->
-```
-
-## Actuarial Requirements
-
-Over time, actuaries developed principles and constraints for rating plans:
-
--   **Accuracy**: the variable should measure cost differences.
--   **Homogeneity**: all members of a class should have the same expected cost.
--   **Reliability**: the relationship should be stable over time.
--   **Credibility**: groups should be large enough to permit measuring costs.
-
-However, these speak more to the model underlying the rating plan. To ensure that the a model-based rating plan can consist of fileable tables actually requires these two principles:
-
--   **Transparency.** Every number in the plan can be traced to specific terms, characteristics, or predictions of the model. That is, the model is both necessary and sufficient to define the rating plan.
--   **Modularity.** A rating plan built on a product (or sum) of rating tables accumulates in isolated increments that can be individually examined and critiqued. Each table is looked up by its own variables alone, takes the neutral value at the base level, and the tables combine in any order to give the rate.
-
-We could also add a third that is rarely considered:
-
--   **Transportability.** Ideally, the rating plan should not depend on the book (or more specifically the book mix). Empiricaly rate relativities obviously violate this. It's important because it is the only way to guarantee reliability. Without it, the transparency, modularity (and other constraints) will start to drift as the book naturally drifts over time, even of the underlying data generating process does not.
-
-In practice, regulators are mostly concerned about preventing rates from being *excessive*, *inadequate*, or *unfairly discriminatory*. Transparency and modularity allow them to assess these factors.
-
-## Mathematical Requirements
-
-Bailey and Simon's balance criterion requires that the rating plan reproduces actual losses in total for each level of each rating variable. In practice, this divides into two parts:
-
-1.  The model must recapitulate experience (i.e. empirical performance).
-2.  The rating plan must recapitulate the model.
-
-The first is a statistical requirement on the model: model type, distribution, link, variable selection, validation. The second is an algebraic requirement that the model can be fully decomposed into discrete units. In what follows, we will assume the first requirement is met.
-
-Suppose we have a loss model of the form[^1]
-
-[^1]: The "outcome" $y$ can be a loss rate or, as is much more common a log-loss rate. In the former case the rating tables are additive and in the latter they are multiplicative.
+The traditional way of calculating relativities was directly from data on past losses. The one-way relativity for variable $i$ at value $v$, in a book of records $k = 1, \dots, n$ with observed loss cost $\ell_k$ and exposure $e_k$, is
 
 $$
-y(\mathbf{x}) = f_0 + \sum_i f_i(x_i) + \sum_{i<j} f_{ij}(x_i, x_j) + \sum_{i<j<k} f_{ijk}(x_i, x_j, x_k) + \cdots \\
-= \sum_T f_T
+R_i(v) \;=\; \frac{\bar{\ell}_i(v)}{\bar{\ell}}
+\;=\; \frac{\displaystyle\sum_{k:\, x_{ik} = v} e_k\, \ell_k \Big/ \sum_{k:\, x_{ik} = v} e_k}{\displaystyle\sum_{k} e_k\,\ell_k \Big/ \sum_{k} e_k},
 $$
 
-We will assume that this is the "best" model we can construct given our data, fit metrics, and any other constraints. In general, the functions $f_T$ will not work as rating tables because:
+the exposure-weighted average loss cost among records with $x_i = v$, divided by the same average over the whole book. Relative to a base level $b$ instead of the book average, use $\bar{\ell}_i(v) / \bar{\ell}_i(b)$.
 
-1.  They may not be registered to the base level
-2.  They may not "move" independently of each other, meaning that the rating information for a set of variables $T$ is not completely contained within the term $f_T$.
+It was always understood that one-way relativities are confounded by relationships between variables, i.e. the relativity for one variable depends on how the other variables happen to be distributed in the book <!-- needs citation -->. Calculating multi-way relativities can eliminate confounding, but generates more noise due to thin cells: the number of cells grows as the product of the numbers of levels, while the amount of data stays the same, so most cells hold too few claims to give a credible average <!-- needs citation -->.
 
-For the purpose of discussing the second requirement, we will now define a rating plan more rigorously
+A table-based rating plan consists of a set of tables (with a rating factor being simply a one-dimensional table), each of which represents the risk relative to a base level from for an individual segment of the risk variables. The total risk for a policy is determined by multiplying the risk from each segment as indexed by the values of the risk variables in that policy.
 
-## Rating Plans
+The product must also include a base rate $r_0$, applying to a base cell $\mathbf{b} = (b_1, \dots, b_p)$ that we choose on principles we decide. It often makes sense to choose a base value that is highly representative of the book as a whole, so that the base cell is as close to being a "typical" policy as possible. Alternatively, a variable may have a natural 0 point. The base rate is the model's prediction at the base cell, up to an overall level adjustment <!-- add footnote about additive plans -->:
 
-A rating plan built as a product of tables needs a predetermined **base rate** $\mu^b$, applying to a **base cell** $\mathbf{b} = (b_1, \dots, b_p)$ that we choose on principles we decide. It often makes sense to choose the most common value of each variable, so that the base cell is the most common policy. The base rate is the model's prediction at the base cell, up to an overall level adjustment:
-
-$$ \mu^b = \mu(\mathbf{b}) \times (\text{level adjustment}). $$
+$$ r_0 = \mu(\mathbf{b}) \times (\text{level adjustment}). $$
 
 The level adjustment is set by the overall rate indication and absorbs the off-balance; the tables are unaffected by it, so we drop it from here on.
 
-The plan then needs tables for variables and for combinations of variables, so that for any policy with cell $\mathbf{v} = (v_1, \dots, v_p)$,
+The plan then needs tables for variables and for combinations of variables, so that for any policy with cell $\mathbf{x} = (x_1, \dots, x_p)$, the total rate relativity is found by
 
 $$
-\mu(\mathbf{v}) \;=\; r_0 \times \prod_i r_i(v_i) \times \prod_{i<j} r_{ij}(v_i, v_j) \times \prod_{i<j<k} r_{ijk}(v_i, v_j, v_k) \times \cdots = \mu(\mathbf{b}) \times \prod_{T \neq \emptyset} r_T(\mathbf{v}_T)
-$$ {#eq-rating-plan}
-
-Here, $r_0$ is the base rate, and $r_T$ is the $|T|$-way **rating table** for the variable set $T$: a table with $|T|$ columns giving the levels of the variables in $T$ and one column giving the rating factor, one row per cell $\mathbf{v}_T$. A **rating factor** is one entry $r_T(\mathbf{v}_T)$. The plan is the base rate together with all the tables. Rating a policy means finding, in each table, the one row that matches the policy's values of that table's variables, and multiplying those factors into the base rate.
-
-### Requirement: Modularity
-
-For the tables to be modular, i.e. separately interpretable, we need a strong requirement. A table indexed by a set of variables $T$ is intended to measure the effect of moving *every* variable away from the baseline to a target value. If *any* variable remains at baseline, this movement has not occurred, so the incremental effect represented by $r_T$ must vanish. Thefore, modularity requires that:
-
-$$ r_T(\mathbf{x}_T) = 1 \quad \text{whenever } x_i = b_i \text{ for some } i \in T. $$
-
-Note, that this property implies two other properties which we might call *local consistency* (any r(b) = 1) and global consistency (product of r(b)) = 1 which ensure that we recover the base rate for $\mu(\mathbf{b}) = r_0$.
-
-## Key Theorem
-
-Consider a log-loss model with variables indexed by $[p] = \{1,\dots,p\}$
-
-$$
-\ln \mu(\mathbf{x}) = f_0 + \sum_i f_i(x_i) + \sum_{i<j} f_{ij}(x_i, x_j) + \sum_{i<j<k} f_{ijk}(x_i, x_j, x_k) + \cdots = \sum_T f_T(x_T)
+R(\mathbf{x}) \;=\; r_0 \times \prod_i r_i(x_i) \times \prod_{i<j} r_{ij}(x_i, x_j) \times \prod_{i<j<k} r_{ijk}(x_i, x_j, x_k) \times \cdots = \mu(\mathbf{b}) \times \prod_{S \neq \emptyset} r_S(\mathbf{x}_S)
 $$
 
-Let $\mathbf{x}^b = \mathbf{b}$ be a chosen base cell. For a subset of variables $R$, write $y(x_R, b_{-R})$ for the model evaluated with the variables in $R$ at their actual values and all other variables at base. We can rewrite this model as the sum of a set of rating tables $g_S(x_S) = \ln r_S$ such that
+Here, $r_0 = \mu(\mathbf{b})$ is the base rate, and $r_S$ is the $|S|$-way rating table for the variable set $S$: a table with $|S|$ columns giving the levels of the variables in $S$ and one column giving the rating factor, one row per cell $\mathbf{x}_S$. A rating factor, also known as a *rate relativity* is one entry $r_S(\mathbf{x}_S)$. The plan is the base rate together with all the tables. Rating a policy means finding, in each table, the one row that matches the policy's values of that table's variables, and multiplying those factors into the base rate.
+
+Actuarial criteria for rating relativities have long emphasized the concepts of balance, credibility, and agreement with observed experience [@bailey1960twostudies]. Broader principles of risk classification likewise address homogeneity, credibility, and predictive stability [@aaa1980riskclassification]. When a rating plan is derived from a statistical loss model, these statistical criteria guide the development and validation of that model: the selection of risk variables, the estimation of cost differences, the treatment of limited data, and the assessment of predictive performance. They concern how well _the loss model represent the underlying risk_, which has been addressed in many recent books and manuscripts (textbooks).
+
+If all we cared about was the model output, knowing how to create rating tables from model coefficients would not matter. We would just plug a policy into the model and calculate the relative risk. However, this "black box" approach does not satisfy the *explainability* requirements our insurance regulations impose. Regulating insurance pricing means being able to see inside rating models and observe how they work.
+
+That said, the requirements previously discussed really constrain the model itself. The model and modeler bear the responsibility for ensuring balance, credibility, reliability, and the other concerns. Using functional decomposition, we can separate those concerns from the process of turning the model in to a rating plan. A plan that reproduces every model prediction has the same prediction errors and the same class and aggregate balance on the same experience. It preserves the model's empirical strengths and limitations. Empirical adequacy, however, does not specify how predictions should be allocated among tables or how an individual entry should be interpreted. 
+
+Therefore, we take having an appropriate fitted model as given and state five requirements we believe characterize a successful and fileable rating plan:
+
+1. **Fidelity.** The rating plan recapitulates the model
+2. **Locality.** The tables can be inspected individually and don't mix information.
+3. **Base neutrality.** Variables at the base level do not affect the rate.
+4. **Transparency.** The path from the model to the rating plan is clear.
+5. **Mix Independence.** The rating plan depends only on the data generating process, not a particular book.
+
+We will show that requirements 1-3 are necessary and sufficient for the  base-anchored decomposition and that requirements 4 and 5 follow naturally.
+
+# Rating Plans from Models
+
+A table-based rating plan expresses a policy's rate as a base rate multiplied by factors selected from tables. Each table is indexed by one or more rating variables. A fitted loss model, in contrast, supplies a prediction for a policy without necessarily supplying that table structure. This paper asks how to pass from the prediction function to a set of rating tables without changing its predictions.
+
+GLM references give familiar examples of this process. With a log link and reference-level coding, exponentiated categorical coefficients become rating factors, and the exponentiated intercept gives the prediction at the base case. Anderson et al. [-@anderson2007guide, paras. 1.122--1.130] and Goldburd et al. [-@goldburd2025glm, secs. 2.4.2--2.4.3] explain this construction. They also discuss interactions and the interpretation of effects relative to a base. The question here is how to state the conditions behind that construction and apply them to a fitted prediction function in general.
+
+The convenience of this familiar case can obscure a distinction between a fitted model term and a rating table. While they coincide in in base-aligned coding, they will not in when a different coding, transformation, or centering convention is used. A spline or GAM term, for example, need not be zero at the intended rating base. Regularization does not itself destroy the correspondence when the term structure retains that property. But partial-pooling creates the level coding as part of the fitting process, and therefore cannot be specified in advance.
+
+It would be advantageous if we had a universal method to create comparable rating plans from fitted models without requiring the model definition to coincide with the rating plan, as it just happens to for some GLMs. The difficulty is not simply the absence of convenient coefficients. Even a model written as main effects plus interactions can admit different allocations of the same prediction among those terms. Lengerich et al. [-@lengerich2020purifying] examine the consequences of this _identifiability_ problem. For rating tables, the allocation is especially important because each table is expected to represent a particular adjustment relative to specified base levels.
+
+The base-anchored decomposition we describe gives the desired tool. Given a loss model and an established base level, there is a unique set of tables that fulfills a set of reasonable and mathematically defined requirements for a rating plan. We present it as a special case of the anchored decomposition of Kuo et al. [-@kuo2010decompositions], who give a general treatment that includes both anchored and averaged ANOVA decompositions and their uniqueness.
+
+## Key Result
+
+Let $\mu(\mathbf{x})>0$ be a fitted expected loss-cost function of $p$ rating variables $\mathbf{x}=(x_1,\ldots,x_p)$ with $[p]=\{1,\ldots,p\}$. Fix a base cell $\mathbf{b}=(b_1,\ldots,b_p)$.
+
+For a multiplicative plan, work with $y=\log\,\mu$. For an additive plan, the same construction can be applied directly to a real-valued prediction function $y$. Let $\mathbf{x}_S$ denote the variables indexed by $S\subseteq[p]$. The notation $y(\mathbf{x}_R,\mathbf{b}_{-R})$ means that the function $y$ is evaluated with the variables in $R$ at their policy values, and every other variable is set to base.
 
 $$
-\ln \mu(\mathbf{x}) = f_0 + \sum_{T \in \mathcal{T}} f_T(x_T) = g_0 + \sum_{S \in \mathcal{P}([p])} g_S(x_S),
-$$ {#eq-equivalent-models}
-
-Where
-
-$$
-g_S(x_S) = \sum_{T \in \mathcal{T},\; T \supseteq S} \; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R})
-$$ {#eq-mobius-tables-from-terms}
-
-The representation is unique and obeys the modularity requirement that $g_S = 0$ ($r_S = 1$) whenever *any* variable in $S$ is at its base level.
-
-In Section @sec-operators we introduce operators allow us to represent the formula as $g_S = \mathbb{B}_{-S}\Delta_S\, f$ and prove the result in general, for any function, in just a few lines.
-
-Readers familiar with ANOVA decomposition and/or explainable machine learning will not be surprised that the decomposition relies on a Möbius inversion. However, the operator being inverted is specific to this application. <!-- I’d make that concrete: what distinguishes this from the ANOVA or Shapley-style decompositions is that the other variables are set to the base cell instead of averaged over a population, which is why the result doesn’t depend on the book.-->
-
-It's worthwhile understanding why we need two sums. The outer sum runs over every model term $f_T$ that contains all of the variables in $S$, because any of those terms could be contributing (leaking) information that belongs in the table $g_S$. The inner sum works on one particular term $f_T$: it runs over every subset $R$ of $S$, setting the variables in $R$ to their actual values $x_R$ and the remaining variables in $T$ to their base values, and applies the sign $(-1)^{|S| - |R|}$. The variables in $T$ that are not in $S$ stay at base throughout.
-
-To see this, take a model with two variables and one interaction, $y = f_0 + f_1(x_1) + f_2(x_2) + f_{12}(x_1, x_2)$. The main effects tables are
-
-$$ g_0 = f_0 + f_1(b_1) + f_2(b_2) + f_{12}(b_1, b_2). $$
-
-$$ g_1(x_1) = \underbrace{f_1(x_1) - f_1(b_1)}_{T = \{1\}} \;+\; \underbrace{f_{12}(x_1, b_2) - f_{12}(b_1, b_2)}_{T = \{1,2\}}. $$
-
-$$ g_2(x_2) = \underbrace{f_2(x_2) - f_2(b_2)}_{T = \{2\}} \;+\; \underbrace{f_{12}(b_1, x_2) - f_{12}(b_1, b_2)}_{T = \{1,2\}}. $$
-
-For $g_1$, the first piece is $f_1$ registered to the base level, which addresses the first problem above. The second piece is the second problem made concrete: the interaction term $f_{12}$ still varies with $x_1$ when $x_2$ is held at base, so part of the rating information for $x_1$ alone is stored in $f_{12}$ rather than in $f_1$. The decomposition moves that part into $g_1$, and what is left for the interaction table,
-
-$$ g_{12}(x_1, x_2) = f_{12}(x_1, x_2) - f_{12}(x_1, b_2) - f_{12}(b_1, x_2) + f_{12}(b_1, b_2), $$
-
-If the model had a third variable $x_3$ and a second two-way interaction $f_{13}$, then
-
-$$
-\begin{aligned}
-g_0 &= f_0 + f_1(b_1) + f_2(b_2) + f_3(b_3) + f_{12}(b_1, b_2) + f_{13}(b_1, b_3) \\[1.5ex]
-g_1(x_1) &= \underbrace{f_1(x_1) - f_1(b_1)}_{T = \{1\}} \;+\; \underbrace{f_{12}(x_1, b_2) - f_{12}(b_1, b_2)}_{T = \{1,2\}} \;+\; \underbrace{f_{13}(x_1, b_3) - f_{13}(b_1, b_3)}_{T = \{1,3\}} \\[1ex]
-g_2(x_2) &= \underbrace{f_2(x_2) - f_2(b_2)}_{T = \{2\}} \;+\; \underbrace{f_{12}(b_1, x_2) - f_{12}(b_1, b_2)}_{T = \{1,2\}} \\[1ex]
-g_3(x_3) &= \underbrace{f_3(x_3) - f_3(b_3)}_{T = \{3\}} \;+\; \underbrace{f_{13}(b_1, x_3) - f_{13}(b_1, b_3)}_{T = \{1,3\}} \\[1.5ex]
-g_{12}(x_1, x_2) &= f_{12}(x_1, x_2) - f_{12}(x_1, b_2) - f_{12}(b_1, x_2) + f_{12}(b_1, b_2) \\[1ex]
-g_{13}(x_1, x_3) &= f_{13}(x_1, x_3) - f_{13}(x_1, b_3) - f_{13}(b_1, x_3) + f_{13}(b_1, b_3) \\[1ex]
-g_{23}(x_2, x_3) &= 0 \\[1.5ex]
-g_{123}(x_1, x_2, x_3) &= 0
-\end{aligned}
+y(\mathbf{x}) = \ln \mu(\mathbf{x}) = f_0 + \sum_i f_i(x_i) + \sum_{i<j} f_{ij}(x_i, x_j) + \sum_{i<j<k} f_{ijk}(x_i, x_j, x_k) + \cdots = \sum_{T \in \mathcal{T}} f_T(x_T)
 $$
 
-And if there is a three-way interaction $f_{123}$, then
+where $\mathcal{T}$ is a finite collection of variable sets $T \subseteq [p]$, one for each term in the model, and $x_T = (x_i)_{i \in T}$ denotes the variables that term depends on, with the constant written as $f_\emptyset = f_0$. Let $\mathbf{b}$ be the chosen base cell. For a subset of variables $R$, write $y(x_R, b_{-R})$ for the model evaluated with the variables in $R$ at their actual values and all other variables at base. 
+
+Suppose that there are a set of functions  $g_S$ that meet requirements 1-3, i.e.
+
+1. Fidelity:
+    $$
+    y(\mathbf{x}) = \sum_{T \in \mathcal{T}} f_T(x_T) = \sum_{S \subseteq [p]} g_S(x_S),
+    $$ {#eq-model-from-g}
+
+    where $g_\emptyset = g_0 = y(\mathbf{b})$ is the log base rate and
+
+2. Locality:
+    $$
+    g_S(\mathbf{x}) = g_S(\mathbf{x}') \quad \text{whenever } \mathbf{x}_S = \mathbf{x}'_S .
+    $$
+
+3. Base neutrality
+    $$
+    g_S(x_S) = 0 if for any i \in S x_i = b_i
+    $$
+
+then this representation is unique, and the functions $g_S$ can be calculated from the model as follows:
 
 $$
-\begin{aligned}
-g_0 &= f_0 + f_1(b_1) + f_2(b_2) + f_3(b_3) + f_{12}(b_1, b_2) + f_{13}(b_1, b_3) + f_{123}(b_1, b_2, b_3) \\[1.5ex]
-g_1(x_1) &= \big[f_1(x_1) - f_1(b_1)\big] + \big[f_{12}(x_1, b_2) - f_{12}(b_1, b_2)\big] + \big[f_{13}(x_1, b_3) - f_{13}(b_1, b_3)\big] \\
-&\quad + \big[f_{123}(x_1, b_2, b_3) - f_{123}(b_1, b_2, b_3)\big] \\[1ex]
-g_2(x_2) &= \big[f_2(x_2) - f_2(b_2)\big] + \big[f_{12}(b_1, x_2) - f_{12}(b_1, b_2)\big] \\
-&\quad + \big[f_{123}(b_1, x_2, b_3) - f_{123}(b_1, b_2, b_3)\big] \\[1ex]
-g_3(x_3) &= \big[f_3(x_3) - f_3(b_3)\big] + \big[f_{13}(b_1, x_3) - f_{13}(b_1, b_3)\big] \\
-&\quad + \big[f_{123}(b_1, b_2, x_3) - f_{123}(b_1, b_2, b_3)\big] \\[1.5ex]
-g_{12}(x_1, x_2) &= \big[f_{12}(x_1, x_2) - f_{12}(x_1, b_2) - f_{12}(b_1, x_2) + f_{12}(b_1, b_2)\big] \\
-&\quad + \big[f_{123}(x_1, x_2, b_3) - f_{123}(x_1, b_2, b_3) - f_{123}(b_1, x_2, b_3) + f_{123}(b_1, b_2, b_3)\big] \\[1ex]
-g_{13}(x_1, x_3) &= \big[f_{13}(x_1, x_3) - f_{13}(x_1, b_3) - f_{13}(b_1, x_3) + f_{13}(b_1, b_3)\big] \\
-&\quad + \big[f_{123}(x_1, b_2, x_3) - f_{123}(x_1, b_2, b_3) - f_{123}(b_1, b_2, x_3) + f_{123}(b_1, b_2, b_3)\big] \\[1ex]
-g_{23}(x_2, x_3) &= f_{123}(b_1, x_2, x_3) - f_{123}(b_1, x_2, b_3) - f_{123}(b_1, b_2, x_3) + f_{123}(b_1, b_2, b_3) \\[1.5ex]
-g_{123}(x_1, x_2, x_3) &= f_{123}(x_1, x_2, x_3) \\
-&\quad - f_{123}(x_1, x_2, b_3) - f_{123}(x_1, b_2, x_3) - f_{123}(b_1, x_2, x_3) \\
-&\quad + f_{123}(x_1, b_2, b_3) + f_{123}(b_1, x_2, b_3) + f_{123}(b_1, b_2, x_3) \\
-&\quad - f_{123}(b_1, b_2, b_3)
-\end{aligned}
-$$
+g_S(x_S) = \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) = \sum_{T \in \mathcal{T},\; T \supseteq S} \; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R}).
+$$ {#eq-key}
 
-Observe that although the model has no $\{2,3\}$ interaction term, the $\{1,2,3\}$ interaction term creates the need for a $g_{23}$ table. With $x_1$ held at its base level, $f_{123}(b_1, x_2, x_3)$ still depends on $x_2$ and $x_3$ jointly: moving both away from baseline changes it by more (or less) than the sum of moving each alone. That remainder is a two-way effect of $x_2$ and $x_3$, and it belongs in $g_{23}$ rather than in $g_{123}$, because $x_1$ has not moved.
+Because the functions $g_S$ can be expressed in terms of the model terms $f_T$, the representation meets the requirements of transparency. And because constructing the functions $g_S$ requires only the model output or its terms, they are implicitly mix-independent.
+
+Because the representation is unique, it offers the possibility of being a canonical representation of loss functions, as well as meeting all of the requirements of a set of rating tables.
+
+In [Appendix A](#sec-appendix-a) we introduce operators that allow us to represent the formula simply as $g_S = \mathbb{B}_{-S}\Delta_S\, y$ and prove the result in general, for any function, in just a few lines. 
+
+Readers familiar with functional ANOVA or explainable machine learning will recognize the structure of equation @eq-key: an inclusion–exclusion (Möbius inversion) over subsets of variables. What distinguishes decompositions of this kind is how the variables outside the subset are treated. In the functional ANOVA decomposition, in partial dependence, and in Shapley values as usually computed, they are averaged over a population. Here they are set to the base cell. This is the *anchored decomposition* of numerical analysis [@sobol1969; @kuo2010decompositions], and corresponds to the baseline form of Shapley values [@sundararajan2020many]. That one change is why the tables depend only on the model and the base cell, and not on the book.
 
 ## Implication for Rating Factors
 
@@ -196,110 +144,315 @@ The fact that this decomposition exists and is unique implies an important princ
 
 > Whatever the fitted model is---GLM, GAM, GBM, or tree ensemble---the recipe produces a (putatively) fileable set of tables that reproduce it exactly at every cell.
 
-In practice, this requires a declared and bounded interaction structure (which variables may interact, up to what order). This structure keeps the number and order of the tables manageable and tells us which of the $2^p - 1$ possible tables are nonzero. However, the recipe only guarantees that the tables match the model. It's still up to the modeler to make sure the model matches the losses.
+We aren't claiming that a state regulator would view a 6-way interaction table derived from a GBM as fileable. So, in practice, this requires a declared and bounded interaction structure (which variables may interact, up to what order). This structure keeps the number and order of the tables manageable and tells us which of the $2^p - 1$ possible tables are nonzero. However, the recipe only guarantees that the tables match the model. It's still up to the modeler to make sure the model matches the losses.
 
-## GLM as a special case
+# Rating Plan Requirements {#sec-requirements}
+## Fidelity
+The fidelity requirement states that the plan reproduces the model for every policy cell:
 
-Take two variables and one interaction, with a general base $\mathbf{b} = (b_1, b_2)$ and target $\mathbf{v} = (v_1, v_2)$:
+$$
+y(\mathbf{x}) = \sum_{T \in \mathcal{T}} f_T(x_T) = \sum_{S \subseteq [p]} g_S(x_S),
+$$ {#eq-model-from-g}
 
-$$ \ln\mu(x_1, x_2) = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \beta_{12}\,x_1 x_2 . $$
+We are entrusting the model to account for credibility, accuracy, and balance and require the rating plan to faithfully recapitulate the model, and therefore should assign the same risk relativities to policies as the model does and have the same class balance. A rating plan that reproduces the model’s predictions exactly necessarily preserves its class and aggregate balance and its prediction errors on the same experience. The representation therefore inherits the model’s empirical strengths and limitations.
 
-Step 1 of the recipe gives $\Delta_1\ln\mu = (\beta_1 + \beta_{12}x_2)(v_1 - b_1)$, still a function of $x_2$. Step 2 sets $x_2 = b_2$. The three tables are
+## Locality
+The locality requirement demands that the tables can be operate individually and don't mix information.
 
-$$ g_1 = (\beta_1 + \beta_{12}\,b_2)(v_1 - b_1), \qquad g_2 = (\beta_2 + \beta_{12}\,b_1)(v_2 - b_2), \qquad g_{12} = \beta_{12}\,(v_1 - b_1)(v_2 - b_2), $$
+A table indexed by a set of variables $S$ is intended to measure the effect of moving every variable in $S$ away from the baseline to a target value. If any of them remains at baseline, this movement has not occurred, so the incremental effect represented by $r_S$ must vanish.  $g_S = 0$ ($r_S = 1$) whenever any variable in $S$ is at its base level. A table indexed by $S$ depends only on $\mathbf{x}_S$. Its entry can be selected without consulting policy variables outside $S$, the values of other tables, or an accumulated rate. A variable may occur in several tables because it may participate in several interactions. A rating plan built on a product (or sum) of rating tables accumulates in isolated increments that can be individually examined and critiqued. Each table is looked up by its own variables alone, and the tables combine in any order to give the rate.
 
-and they add to $\beta_1(v_1 - b_1) + \beta_2(v_2 - b_2) + \beta_{12}(v_1 v_2 - b_1 b_2) = \ln\mu(\mathbf{v}) - \ln\mu(\mathbf{b})$, as they must. The base rate is $e^{\beta_0 + \beta_1 b_1 + \beta_2 b_2 + \beta_{12} b_1 b_2}$ and the factors are $r_1 = e^{g_1}$, $r_2 = e^{g_2}$, $r_{12} = e^{g_{12}}$.
+## Base Neutrality
+Base neutrality requires that every nonconstant table is neutral whenever any of its indexed variables is at base:
 
-Now the codings, which are just choices of $\mathbf{b}$ and $\mathbf{v}$.
+$$
+g_S(\mathbf{x}_S)=0
+\quad\text{if }x_i=b_i\text{ for some }i\in S.
+$$
 
--   **Treatment (dummy) coding, base at the reference cell.** Each $x$ is $0$ at the reference level and $1$ otherwise, so $\mathbf{b} = (0, 0)$ and $\mathbf{v} = (1, 1)$. The tables are $e^{\beta_1}$, $e^{\beta_2}$, $e^{\beta_{12}}$, and the base rate is $e^{\beta_0}$. The coefficients are the factors. This is the familiar case, and the only one in the textbooks.
--   **Sum (effect) coding, base at a level.** Each $x$ is $\pm 1$, so $\mathbf{b} = (-1, -1)$ and $\mathbf{v} = (1, 1)$. The tables are $e^{2(\beta_1 - \beta_{12})}$, $e^{2(\beta_2 - \beta_{12})}$, $e^{4\beta_{12}}$. They price every cell correctly, and they are not the coefficients: $\beta_1$ is the slope at $x_2 = 0$, which under this coding is the grand mean, not a cell.
--   **Continuous predictors, base at a chosen point.** The tables are the general formulas above: the one-way factor is $e^{\beta_1 + \beta_{12} b_2}$ per unit of $x_1$, compounded over the distance $v_1 - b_1$. It is $e^{\beta_1}$ per unit only when $b_2 = 0$.
+On the multiplicative scale, the neutral value is $r_S=1$. For a two-way table this condition applies to the whole base row and base column, not only their intersection.
 
-The general rule, for a GLM written as a sum of product terms $\ln\mu = \sum_T \beta_T \prod_{i \in T} x_i$: applying @eq-recipe-terms,
+## Transparency
+The transparency requirement ensures that we can see the model through the rating plan.
 
-$$ g_S(\mathbf{v}_S) \;=\; \Big(\sum_{T \supseteq S} \beta_T \prod_{j \in T \setminus S} b_j\Big)\prod_{i \in S}(v_i - b_i) , $$
+Equation @eq-model-from-g shows that we can express the model completely in terms of the tables $g_s$, and that those functions depend only on the model variables and the established base level. Each entry has an explicit, reproducible interpretation in terms of the model's predictions and those base levels. A reviewer can examine how the entry was obtained and how it contributes to the final rate. This is a practical objective of the representation, not a claim that an arbitrary underlying model becomes easy to explain. In practice, regulators are mostly concerned about preventing rates from being excessive, inadequate, or unfairly discriminatory. Transparency requires that every number in the rating plan can be traced to specific terms, characteristics, or predictions of the model. Stated mathematically:
 
-because $\Delta_i$ turns each $x_i$ with $i \in S$ into $v_i - b_i$ and $\mathbb{B}_j$ turns each remaining $x_j$ into $b_j$. The bracket is the coefficient of the same model rewritten in coordinates centered at $\mathbf{b}$. So:
+The rate tables $r_S(x_S)$ are functions *only* of the model variables $(x_1, x_2, \dots, x_p)$ and model terms $f_T$.
 
-> **A GLM coefficient is a rating factor exactly when every variable in a term strictly containing its own is based at the value the coding assigns to zero.** Treatment coding based at the reference cell satisfies this for every coefficient at once, because its zero is a cell. For any other coding, or for a continuous variable inside an interaction with its base anywhere but zero, the one-way factor is $\beta_S$ plus a base-weighted share of every interaction coefficient above it.
+## Mix Independence
+Mix independence means that the plan is based on a model, not a particular experience.
 
-With no interactions the bracket is just $\beta_S$ at any base, and the only effect of the coding is scale. The entire base-dependence of the main-effect tables is caused by interaction terms and nothing else.
+Equation @eq-key shows how $g_s$ can be derived from model predictions (the sum on $y$) but also directly from the model *terms* (think coefficients in a GLM), which have been tuned using the empirical data, but now represent a particular DGP. Where Bailey and Simon, Chalk, and others talks about predictive stability, we think the most rigorous way to address this concern is by talking about mix independence. The loss model underlying a rating plan gives us the distribution for the loss, $y$, conditioned on the rating variables, $x_i$: $P(Y | \mathbf{X})$. The joint distribution of losses and rating variables, $P(,\mathbf{X}Y) = P(Y|\mathbf{X})P(\mathbf{X})$, requires knowing the prior distribution $P(\mathbf{X})$, i.e. the mix. A rating table that is "reliable" should depend only on $P(Y|\mathbf{X})$ and not $P(Y,\mathbf{X})$.
 
-# General Statement and Proof
+We assume that losses are driven by some data generating process (DGP) that depends on the characteristics of the insured entity and policy holder---say the combination of (house, owner, location) or (car, driver). If the marketing department begins targeting different customer bases, the mix, i.e. $P(\mathbf{X})$ would change, but DGP, i.e. $P(Y|\mathbf{X})$---the risk due to a particular person driving a particular car, or a particular house constructed a particular way standing in a particular climate---would not.
 
--   State the theorem for a general model (function) $y(x) = \sum_T f_T$.
--   Remind that we are motivated by looking at the change from baseline $y(v) - y(b)$
--   Introduce the operators (done)
--   State operator properties (done)
--   Prove the theorem (done)
+Although we may *fit* our model using empirical data, to ensure our rating tables are mix-independent, we must require that they can be calculated without any reference to the empirical experience or book on which the model was tuned. In other words, we want the rating plan to depend only on the data generating process (DGP), not the book. This fundamentally excludes empirical rate relativities, but also excludes many explainable ML concepts. Functional ANOVA, (standard) Shapley values, partial relativities, ICE plots and other diagnostics are all calculated by averaging over a particular mix. Empirical relativities (cross ref to introduction) $R_i(v) = \bar{y}_i(v)/\bar{y}$ are implicitly tied to the book mix. But, even if traditional relativities are calculated from the model output rather than empirically, they can still pick up mix effects due to averaging.
+
+
+
+# Connection to fitted model terms {#sec-terms}
+
+The construction uses predictions and does not require a model to expose its internal terms. When the chosen additive-scale function does have a representation
+
+$$
+y(\mathbf{x})=\sum_{T\in\mathcal{T}}f_T(\mathbf{x}_T),
+$$
+
+where the constant is indexed by $T=\emptyset$, the tables can also be written as
+
+$$
+g_S(\mathbf{x}_S)
+=
+\sum_{\substack{T\in\mathcal{T}\\T\supseteq S}}
+\sum_{R\subseteq S}(-1)^{|S|-|R|}
+f_T(\mathbf{x}_R,\mathbf{b}_{T\setminus R}).
+$$ {#eq-termwise}
+
+Every model term containing $S$ can contribute to its table. Terms not containing $S$ cancel under differencing. Consequently, a table can be nonzero only if its variable set is contained in some model term. The result is an upper bound on which tables are needed; cancellations can make additional tables zero.
+
+For example, if
+
+$$
+y=f_0+f_1(x_1)+f_2(x_2)+f_{12}(x_1,x_2),
+$$
+
+then
+
+$$
+\begin{aligned}
+g_0&=f_0+f_1(b_1)+f_2(b_2)+f_{12}(b_1,b_2),\\
+g_1(x_1)&=f_1(x_1)-f_1(b_1)
+             +f_{12}(x_1,b_2)-f_{12}(b_1,b_2),\\
+g_2(x_2)&=f_2(x_2)-f_2(b_2)
+             +f_{12}(b_1,x_2)-f_{12}(b_1,b_2),\\
+g_{12}(x_1,x_2)&=f_{12}(x_1,x_2)-f_{12}(x_1,b_2)\\
+&\qquad-f_{12}(b_1,x_2)+f_{12}(b_1,b_2).
+\end{aligned}
+$$ {#eq-term-example}
+
+The one-way table includes any variation in $f_{12}$ that remains when the other variable is at base. The interaction table contains the remainder after those baseline effects have been removed. Thus, a fitted model term and a rating table need not be the same function.
+It's worthwhile understanding why we need two sums in the term-wise form. The outer sum runs over every model term $f_T$ that contains all of the variables in $S$, because any of those terms could be contributing (leaking) information that belongs in the table $g_S$. The inner sum works on one particular term $f_T$: it runs over every subset $R$ of $S$, setting the variables in $R$ to their actual values $x_R$ and the remaining variables in $T$ to their base values, and applies the sign $(-1)^{|S| - |R|}$. The variables in $T$ that are not in $S$ stay at base throughout.
+
+# GLM tables as a special case {#sec-glm}
+
+$$
+g_S(x_S) = \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) = \sum_{T \in \mathcal{T},\; T \supseteq S} \; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R}).
+$$
+
+$$
+f_T(x_T) = \beta_T \prod_{i \in T} x_i .
+$$
+
+$$
+f_T(x_R, b_{T \smallsetminus R}) = \beta_T \prod_{i \in R} x_i \prod_{j \in T \smallsetminus R} b_j .
+$$
+
+In treatment coding, every $b_i = 0$. Therefore $\prod_{j \in T \smallsetminus R} b_j = $ unless $T \setminus R = \emptyset$, i.e. $R = T \implies R = S = T$. In this special case,
+
+$$
+g_S = f_S = \beta_S \prod_{i \in S} x_i
+$$
+
+the standard ratemaking references use reference-level coding throughout and do not present alternatives.
+
+This is why the custom of using the fitted terms from a GLM with treatment coding as rating factors works. And it also offers an explanation as to why alternative codings or "contrasts" are not discussed in the insurance literature the way they are in, say, social science or epidemiology. Setting the base level to 0 in the design matrix, sometimes known as "treatment coding", is the _only_ coding (or contrast) that allows the GLM coefficients to work as rating factors.
+
+The usual coefficient-based construction works when the fitted terms already satisfy the base conditions. A sufficient setup is
+
+$$
+y(\mathbf{x})=\beta_0+
+\sum_{\emptyset\ne T\subseteq[p]}
+\sum_{\alpha}\beta_{T,\alpha}
+\prod_{i\in T}\psi_{i,\alpha_i}(x_i),
+\qquad
+\psi_{i,\alpha_i}(b_i)=0.
+$$ {#eq-centered-basis}
+
+Here $\alpha$ indexes the basis products used for a given variable set. Treatment-coded categorical indicators vanish at their reference level. Continuous predictors can likewise be measured from their chosen bases, for example as $x_i-b_i$ or, for positive variables, $\log(x_i/b_i)$.
+
+Every nonconstant term then vanishes whenever any of its variables is at base. Since the terms already satisfy fidelity, locality, and base neutrality, uniqueness gives $g_T=f_T$ after terms with the same variable set are grouped. In a log-link model, exponentiating these grouped terms gives the factors directly. For a treatment-coded categorical main effect, the selected coefficient is the table entry on the log scale. For a continuous effect, the coefficient parameterizes a factor function rather than being the whole table.
+
+More generally, suppose the grouped terms $f_T$ already sum to $y$ and depend only on their indexed variables. They are the baseline-relative tables if and only if every nonconstant term satisfies base neutrality. This is the theoretical criterion behind the direct use of coefficients: the fitted representation must already obey the normalization required of the tables. Zero-at-base basis functions provide a sufficient way to ensure it.
+
+This recovers specific constructions in the actuarial references. Anderson et al. [-@anderson2007guide, paras. 1.127--1.130 and 2.80--2.83] use omitted reference levels and neutral base rows and columns. Goldburd et al. [-@goldburd2025glm, secs. 2.4.2 and 5.6] explain exponentiated categorical coefficients and additional interaction effects. Holmes and Casotto [-@holmes2025lasso, sec. 1.5] give a direct coefficient-to-table example. These are instances of the same base conditions.
+
+Suppose every factor is treatment coded with its reference level at the base level, and every numeric variable is measured from its base value. Then every $b_i = 0$, so $\prod_{j \in T \smallsetminus R} b_j = 0$ unless $T \smallsetminus R = \emptyset$, that is, unless $R = T$, which with $R \subseteq S \subseteq T$ forces $R = S = T$. In this case
+
+$$
+g_S = f_S = \beta_S \prod_{i \in S} x_i .
+$$
+
+This is why the custom of reading rating factors directly from the coefficients of such a GLM works. It is also the only coding for which it works: a coefficient is a table entry for its level exactly when the base level's row of the coding matrix is zero and each other level's row selects a single coefficient, which is treatment coding with the reference at base. The standard ratemaking references use this coding throughout [citations], which is consistent with that requirement, though they do not state it.
+
+
+# Practical scope and limitations {#sec-practice}
+
+## Exactness and table complexity
+
+The construction exists for any function on the specified domain, but an arbitrary $p$-variable model may require all $2^p-1$ nonconstant tables, including high-order interactions. Existence and exact reconstruction alone do not make that representation convenient to inspect or file.
+
+When $y$ is a sum of terms involving small variable sets, the term-wise formula limits the possible nonzero tables to subsets of those sets. This statement concerns the scale being decomposed. For a multiplicative plan that scale is $\log\mu$. A low-order additive structure for $\mu$ need not remain low-order after taking its logarithm.
+
+A table entry for $S$ uses $2^{|S|}$ baseline evaluations in the direct formula; evaluations can be reused across entries and tables. This is a local computation count, not a guarantee that enumerating an entire plan is inexpensive.
+
+## Model adequacy, base choice, and support
+
+The tables inherit the fitted model's predictions. They do not establish credibility, correct misspecification, or turn model contrasts into causal effects. Model validation and actuarial judgment remain necessary. The distinction between fitting and representation also allows uncertainty estimation, regularization, and credibility procedures to be handled at the model stage.
+
+Base choice determines the interpretation of the factors. Re-expressing a fixed prediction function at a different anchor changes the tables but preserves every prediction. This is different from changing reference coding and refitting a model. Holmes and Casotto [-@holmes2025lasso, sec. 3.4.1, p. 24] note that changing a categorical base in a penalized fit can change its predictions. The invariance claimed here is conditional on retaining the same fitted function.
+
+Choosing base levels with substantial support can aid interpretation, but high marginal exposure at each chosen level does not ensure that their joint base cell or all required hybrid cells are well supported. The construction evaluates combinations $(\mathbf{x}_R,\mathbf{b}_{-R})$ that may be rare, absent, or impossible in the intended population. Their validity and the model's behavior there require explicit consideration.
+
+## Mix independence and overall rate level
+
+Mix independence is conditional on both the model and the anchor. Refitting after a change in business mix can change the model and hence the tables. Updating a base-selection rule can likewise change the anchor.
+
+The population average of a fixed prediction function can change as the book changes even when its tables do not. A constant level adjustment $c>0$ multiplies the base rate by $c$ and leaves the nonconstant multiplicative factors unchanged. Such calibration is separate from the baseline decomposition. Chalk et al. [-@chalk2026glms, sec. 3.7, p. 25] likewise distinguish the overall rate level from classification relativities.
+
+## Intentionally restricted plans
+
+Suppose a plan retains components indexed by a family $\mathcal{K}$, including the constant component, and drops the others. Its additive-scale error is exactly the sum of the omitted components:
+
+$$
+y(\mathbf{x})-\widetilde y(\mathbf{x})
+=
+\sum_{S\notin\mathcal{K}}g_S(\mathbf{x}_S).
+$$
+
+If all tables through order $k$ are retained, the restriction identity shows that the plan remains exact for every policy with at most $k$ off-base variables. This is a statement about baseline faces of the function, not a guarantee of small error across the book.
+
+If the sum of the absolute omitted components is at most $\epsilon$ at a policy, then its log-scale error is at most $\epsilon$ and its multiplicative prediction ratio lies between $e^{-\epsilon}$ and $e^\epsilon$. Several individually small omitted tables can accumulate, so their combined effect must be assessed.
+
+The tables can therefore support model comparison and decisions about interaction complexity. Their magnitudes can be summarized over a declared domain or portfolio. Portfolio weighting belongs to that summary and does not alter the unweighted table entries.
+
+# Conclusion
+
+The passage from a fitted loss model to rating tables is an allocation problem as well as a prediction problem. Fidelity and lookup by indexed variables leave freedom to move effects between tables. Requiring every table to be neutral whenever any of its variables is at base removes that freedom.
+
+The anchored decomposition supplies the unique representation under these conditions. It can be calculated directly from predictions, its entries have explicit baseline-relative interpretations, and it needs no reference portfolio once the fitted model and base cell are fixed. The familiar GLM construction is recovered whenever the fitted terms already satisfy the same conditions.
+
+The result gives a common language for coefficient-based and model-agnostic rating tables. Its practical value depends on the adequacy of the model, the support for the chosen baseline comparisons, and the number and order of the tables required. These considerations remain distinct from the exact existence and uniqueness result.
+
+In particular, model fitting and rating representation can use different parameterizations. A model can be fitted using the coding, regularization, and smoothing methods suited to estimation, then expressed as baseline-relative rating tables by the same construction.
+
+Imposing the base conditions during estimation could make the fitted terms themselves the rating tables. The interaction of such constraints with penalties, partial pooling, and hierarchical estimation is a separate question for future work.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+# Appendix A: Deriving the Construction {#sec-appendix-a .unnumbered}
+## Formal Statement
+Nothing in the key result depends on the link function or on how the model happens to be written as a sum (or products) of terms. In this section we state and prove it for an arbitrary function $y(\mathbf{x})$. If $y$ is a log-link model the tables multiply; if $y$ is on the identity scale they add.
+
+**Theorem.** Let $y(\mathbf{x})$ be any function of $\mathbf{x} = (x_1, \dots, x_p)$ and let $\mathbf{b}$ be a base cell. For each set of variables $S \subseteq [p]$ define
+
+$$
+g_S(x_S) \;=\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) .
+$$ {#eq-general}
+
+Then
+
+1.  each $g_S$ depends only on the variables in $S$;
+2.  the tables reproduce the model: $y(\mathbf{x}) = \sum_{S \subseteq [p]} g_S(x_S)$ for every $\mathbf{x}$;
+3.  each table is modular: $g_S(x_S) = 0$ whenever $x_i = b_i$ for some $i \in S$;
+
+and the $g_S$ are the only functions with these three properties.
+
+The motivation is the quantity a rating plan has to deliver: the change from the base policy to a given policy, $y(\mathbf{x}) - y(\mathbf{b})$, broken into increments that each belong to a specific set of variables.
 
 ## Operators
 
-We want to express the rate for a target policy $\mathbf{v}$ relative to the base policy $\mathbf{b}$[^2]. Define three operators on any function $F(\mathbf{x})$:
+To prove the theorem, we will use methods and notation from the literature on functional decomposition, especially [@kuo2010decompositions].
 
-[^2]: Replace "rate" with "prediction" and "policy" with "coordinate" or "value", and what follows becomes completely general.
+Define two operators on any function $F(\mathbf{x})$:
 
-$$ \mathbb{V}_i F(\mathbf{x}) = F(\mathbf{x})\big|_{x_i = v_i}, \qquad \mathbb{B}_i F(\mathbf{x}) = F(\mathbf{x})\big|_{x_i = b_i}, \qquad \Delta_i = \mathbb{V}_i - \mathbb{B}_i . $$
+$$ \mathbb{B}_i F(\mathbf{x}) = F(\mathbf{x})\big|_{x_i = b_i}, \qquad \Delta_i = \mathbb{I} - \mathbb{B}_i , $$
 
-$\mathbb{V}_i$ sets variable $i$ to its target value, $\mathbb{B}_i$ sets it to its base value, and $\Delta_i$ measures the change. All three return functions of the remaining variables:
+where $\mathbb{I}$ is the identity (leave $F$ alone). $\mathbb{B}_i$ sets variable $i$ to its base value, and $\Delta_i$ measures the change in $F$ between the actual value of $x_i$ and its base value:
 
-$$ \Delta_i F \;=\; F(x_1, \dots, v_i, \dots, x_p) - F(x_1, \dots, b_i, \dots, x_p). $$
+$$ \Delta_i F \;=\; F(x_1, \dots, x_i, \dots, x_p) - F(x_1, \dots, b_i, \dots, x_p). $$
 
-For a set $T$ write $\mathbb{V}_T = \prod_{i \in T}\mathbb{V}_i$, $\mathbb{B}_T = \prod_{i \in T}\mathbb{B}_i$, $\Delta_T = \prod_{i \in T}\Delta_i$, and $\mathbb{B}_{-T} = \prod_{j \notin T}\mathbb{B}_j$ for "set every variable outside $T$ to base."
+And note that BF = ... is still a function of the other variables.
+
+For a set $S$ write $\mathbb{B}_S = \prod_{i \in S}\mathbb{B}_i$, $\Delta_S = \prod_{i \in S}\Delta_i$, and $\mathbb{B}_{-S} = \prod_{j \notin S}\mathbb{B}_j$ for "set every variable outside $S$ to base."
 
 **Properties.**
 
-1.  *Linearity.* $\mathbb{V}_i(F + H) = \mathbb{V}_i F + \mathbb{V}_i H$, likewise $\mathbb{B}_i$, hence $\Delta_i(F + H) = \Delta_i F + \Delta_i H$.
+*Linearity.* $\mathbb{B}_i(F + H) = \mathbb{B}_i F + \mathbb{B}_i H$, hence $\Delta_i(F + H) = \Delta_i F + \Delta_i H$.
 
-2.  *Commutativity across variables.* Operators acting on different variables commute: $\mathbb{V}_i\mathbb{B}_j = \mathbb{B}_j\mathbb{V}_i$, $\Delta_i\Delta_j = \Delta_j\Delta_i$, and so on, for $i \neq j$.
+*Commutativity across variables.* Operators acting on different variables commute: $\mathbb{B}_i\mathbb{B}_j = \mathbb{B}_j\mathbb{B}_i$, $\mathbb{B}_i\Delta_j = \Delta_j\mathbb{B}_i$, $\Delta_i\Delta_j = \Delta_j\Delta_i$, for $i \neq j$.
 
-3.  *Pass-through.* If $F$ does not depend on $x_j$, setting $x_j$ changes nothing: $\mathbb{V}_j F = \mathbb{B}_j F = F$. Therefore
+*Pass-through.* If $F$ does not depend on $x_j$, setting $x_j$ changes nothing: $\mathbb{B}_j F = F$. Therefore
 
-    $$ \Delta_j F = F - F = 0 \qquad \text{if } F \text{ does not depend on } x_j . $$
+$$ \Delta_j F = F - F = 0 \qquad \text{if } F \text{ does not depend on } x_j . $$
 
-    In particular, $\Delta_j$ kills any term $f_T$ with $j \notin T$, and $\mathbb{B}_j$ leaves it alone.
+In particular for an term $f_T$, for \$j \\notin T\$:
 
-4.  *First applied wins.* Composition is read right to left. When two operators act on the same variable, the first one applied fixes that variable's value, and the second finds no $x_i$ to act on:
+-   $\Delta_j$ kills any such term
 
-    $$ \mathbb{V}_i\mathbb{V}_i = \mathbb{V}_i, \quad \mathbb{B}_i\mathbb{B}_i = \mathbb{B}_i, \quad \mathbb{V}_i\mathbb{B}_i = \mathbb{B}_i, \quad \mathbb{B}_i\mathbb{V}_i = \mathbb{V}_i . $$
+-   $\mathbb{B}_j$ leaves it unaltered
 
-    Consequently $\Delta_i\Delta_i = 0$; $\mathbb{B}_i\Delta_i = \mathbb{V}_i\Delta_i = \Delta_i$ (setting a variable after differencing it does nothing); and $\Delta_i\mathbb{B}_i = \Delta_i\mathbb{V}_i = 0$ (differencing a variable after setting it gives nothing to difference).
+*Idempotence:* Composition is read right to left. Once $x_i$ has been set to base there is no $x_i$ left to act on, so
 
-5.  *Requirement 2 in operator form.* "$g_T$ is zero whenever one of its own variables is at base" is exactly
+$$ \mathbb{B}_i\mathbb{B}_i = \mathbb{B}_i . $$
 
-    $$ \mathbb{B}_i\, g_T = 0 \qquad \text{for every } i \in T . $$
+Consequently
 
-6.  *An expansion identity, saved for later.* Substitute $\mathbb{V}_k = \mathbb{B}_k + \Delta_k$ into the product over all variables and multiply out:
+$$ \mathbb{B}_i\Delta_i = \mathbb{B}_i - \mathbb{B}_i\mathbb{B}_i = 0, \qquad \Delta_i\mathbb{B}_i = 0, \qquad \Delta_i\Delta_i = \Delta_i . $$
 
-    $$ \prod_{k=1}^{p} \mathbb{V}_k \;=\; \prod_{k=1}^{p} (\mathbb{B}_k + \Delta_k) \;=\; \sum_{T \subseteq [p]} \mathbb{B}_{-T}\,\Delta_S . $$
+Differencing a variable and then setting it to base gives zero, because the difference is zero at the base.
 
-    Each of the $2^p$ terms chooses $\mathbb{B}_k$ or $\Delta_k$ for every variable; $S$ is the set of variables that got $\Delta$, and the operators commute, so the term is $\mathbb{B}_{-S}\Delta_T$. The $S = \emptyset$ term is $\prod_k \mathbb{B}_k$. Moving it across,
+*locality in operator form.* "$g_S$ is zero whenever one of its own variables is at base" is exactly
 
-    $$ \prod_k \mathbb{V}_k - \prod_k \mathbb{B}_k \;=\; \sum_{T \neq \emptyset} \mathbb{B}_{-T}\,\Delta_T . $$
+$$ \mathbb{B}_i\, g_S = 0 \qquad \text{for every } i \in S . $$
 
-    For $p = 2$: $\mathbb{V}_1\mathbb{V}_2 - \mathbb{B}_1\mathbb{B}_2 = \mathbb{B}_2\Delta_1 + \mathbb{B}_1\Delta_2 + \Delta_1\Delta_2$.
+*An expansion identity.* Since $\mathbb{B}_k + \Delta_k = \mathbb{I}$ for every variable, multiply these together over all variables and expand:
 
-## Proof of Theorem NNNNN
+$$ \mathbb{I} \;=\; \prod_{k=1}^{p} (\mathbb{B}_k + \Delta_k) \;=\; \sum_{S \subseteq [p]} \mathbb{B}_{-S}\,\Delta_S . $$ {#eq-expansion}
 
-Express the rate for a target policy $\mathbf{v}$ relative to the base policy $\mathbf{b}$ in terms of operators
+Each of the $2^p$ terms chooses $\mathbb{B}_k$ or $\Delta_k$ for every variable; $S$ is the set of variables that got $\Delta$, and the operators commute, so the term is $\mathbb{B}_{-S}\Delta_S$. The $S = \emptyset$ term is $\prod_k \mathbb{B}_k$, which evaluates at the base cell. Moving it across,
 
-$$
-y(\mathbf{v}) - y(\mathbf{b}) = \\ \big[ \prod_k \mathbb{V}_k - \prod_k \mathbb{B}_k \big] y(\mathbf{x}) = \\ \sum_{T \neq \emptyset} \mathbb{B}_{-T}\,\Delta_T y(\mathbf{x}) = \\ \sum_{T \neq \emptyset} g_T(\mathbf{x}))
-$$
+$$ \mathbb{I} - \prod_k \mathbb{B}_k \;=\; \sum_{S \neq \emptyset} \mathbb{B}_{-S}\,\Delta_S . $$ {#eq-baseline-identity}
 
-# Relationship to Functional Anova and Shapley Values
+For $p = 2$: $\mathbb{I} - \mathbb{B}_1\mathbb{B}_2 = \mathbb{B}_2\Delta_1 + \mathbb{B}_1\Delta_2 + \Delta_1\Delta_2$.
 
--   Show replacing Delta with E give functional anova
--   Table showing differences
--   Show how to calculate Shapley from each (two kinds of Shapley)
--   Table showing differences
--   What question each answers
--   Why base-anchored makes sense for actuarial work, particularly rating factors. What Shapley adds or doesn't add.
--   Final Table
+## Proof of the Theorem
 
-# Other things want to include and need to figure out where:
+**There is only one candidate.** Suppose tables $g_{S'}$ exist with the three properties,[^1] so that
 
--   Show how the decomposition avoids dependency on the book (or particular mix)
--   Discuss practical implications such as what happens if the model if the model is not fully specified, or if terms in the fully specified model must be intentionally excluded.
--   Propose how this decomposition provides an alternate metric for model selection
+[^1]: We index the sum by $S'$ because $S$ is about to be used for the one table we isolate.
+
+$$ y(\mathbf{x}) \;=\; \sum_{S' \subseteq [p]} g_{S'}(x_{S'}) . $$ {#eq-suppose}
+
+Pick one set $S$ and apply $\mathbb{B}_{-S}\Delta_S$ to both sides. Two operator properties decide what happens to each table on the right:
+
+1.  $\Delta_i$ zeroes any function that does not depend on $x_i$. So $\Delta_S\, g_{S'} = 0$ unless $S \subseteq S'$.
+2.  $\mathbb{B}_i$ zeroes any table that does depend on $x_i$, by locality. So $\mathbb{B}_{-S}\, g_{S'} = 0$ unless $S'$ contains no variable outside $S$, i.e. unless $S' \subseteq S$.
+
+Together, $\mathbb{B}_{-S}\Delta_S\, g_{S'} = 0$ unless $S \subseteq S'$ and $S' \subseteq S$, i.e. unless $S' = S$. The one surviving table is unchanged: $\mathbb{B}_i\, g_S = 0$ for $i \in S$ means each $\Delta_i = \mathbb{I} - \mathbb{B}_i$ leaves $g_S$ alone, and $\mathbb{B}_{-S}$ passes through because $g_S$ does not depend on variables outside $S$. Therefore
+
+$$ g_S \;=\; \mathbb{B}_{-S}\,\Delta_S\, y . $$ {#eq-recipe}
+
+If tables with the three properties exist, they must be these.
+
+**The candidate works.** Now define $g_S$ by @eq-recipe and check the properties.
+
+1.  $\mathbb{B}_{-S}$ sets every variable outside $S$ to a constant, so $g_S$ depends only on $x_S$.
+2.  By the expansion identity @eq-expansion, $y = \sum_{S} \mathbb{B}_{-S}\Delta_S\, y = \sum_{S} g_S$.
+3.  For $i \in S$, $\mathbb{B}_i\, g_S = \mathbb{B}_{-S}\,\Delta_{S \smallsetminus \{i\}}\,(\mathbb{B}_i\Delta_i)\, y = 0$.
+
+So the tables exist and are unique.
+
+**Explicit form.** Expanding the product of differences,
+
+$$ \Delta_S = \prod_{i \in S} (\mathbb{I} - \mathbb{B}_i) = \sum_{R \subseteq S} (-1)^{|S| - |R|}\, \mathbb{B}_{S \smallsetminus R}, $$
+
+where $R$ is the set of variables in $S$ left alone. Since $\mathbb{B}_{-S}\mathbb{B}_{S \smallsetminus R} = \mathbb{B}_{-R}$,
+
+$$ g_S(x_S) \;=\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, \mathbb{B}_{-R}\, y \;=\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) , $$
+
+which is @eq-general. To see how the $g_S$ relate to the $f_T$, substitute $y = \sum_{T \in \mathcal{T}} f_T$. By linearity the operators act on one term at a time; $\Delta_S f_T = 0$ unless $S \subseteq T$, and $\mathbb{B}_j f_T = f_T$ for $j \notin T$. So
+
+$$ g_S \;=\; \sum_{T \in \mathcal{T},\; T \supseteq S} \mathbb{B}_{T \smallsetminus S}\,\Delta_S\, f_T \;=\; \sum_{T \in \mathcal{T},\; T \supseteq S}\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R}) . $$ {#eq-recipe-terms}
+
