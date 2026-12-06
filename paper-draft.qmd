@@ -95,21 +95,21 @@ The base-anchored decomposition we describe gives the desired tool. Given a loss
 
 ## Key Result
 
-Let $\mu(\mathbf{x})>0$ be a fitted expected loss-cost function of $p$ rating variables $\mathbf{x}=(x_1,\ldots,x_p)$ with $[p]=\{1,\ldots,p\}$. Fix a base cell $\mathbf{b}=(b_1,\ldots,b_p)$.
-
-For a multiplicative plan, work with $y=\log\,\mu$. For an additive plan, the same construction can be applied directly to a real-valued prediction function $y$. Let $\mathbf{x}_S$ denote the variables indexed by $S\subseteq[p]$. The notation $y(\mathbf{x}_R,\mathbf{b}_{-R})$ means that the function $y$ is evaluated with the variables in $R$ at their policy values, and every other variable is set to base.
+Let $\mu(\mathbf{x})>0$ be a fitted expected loss-cost function of $p$ rating variables $\mathbf{x}=(x_1,\ldots,x_p)$, and let $[p]=\{1,\ldots,p\}$ index those variables. For a multiplicative plan, set $y=\log\mu$. The same construction applies directly to a real-valued prediction function $y$ for an additive plan.
 
 $$
-y(\mathbf{x}) = \ln \mu(\mathbf{x}) = f_0 + \sum_i f_i(x_i) + \sum_{i<j} f_{ij}(x_i, x_j) + \sum_{i<j<k} f_{ijk}(x_i, x_j, x_k) + \cdots = \sum_{T \in \mathcal{T}} f_T(x_T)
+y(\mathbf{x}) = f_0 + \sum_i f_i(x_i) + \sum_{i<j} f_{ij}(x_i, x_j) + \sum_{i<j<k} f_{ijk}(x_i, x_j, x_k) + \cdots = \sum_{T \in \mathcal{T}} f_T(\mathbf{x}_T),
 $$
 
-where $\mathcal{T}$ is a finite collection of variable sets $T \subseteq [p]$, one for each term in the model, and $x_T = (x_i)_{i \in T}$ denotes the variables that term depends on, with the constant written as $f_\emptyset = f_0$. Let $\mathbf{b}$ be the chosen base cell. For a subset of variables $R$, write $y(x_R, b_{-R})$ for the model evaluated with the variables in $R$ at their actual values and all other variables at base. 
+where each sum includes only the terms the model actually contains. Lowercase letters $i, j$ denote single variables, $i \in [p]$, $\mathcal T\subseteq 2^{[p]}$ is the collection of index sets appearing in the model’s representation. Thus, each $T\in\mathcal T$ specifies the variables on which the term $f_T$ may depend, and the constant written as $f_\emptyset = f_0$.
 
-Suppose that there are a set of functions  $g_S$ that meet requirements 1-3, i.e.
+Capital letters $R$, $S$, $T$ denote sets of variables, $S \subseteq [p]$, and the empty set is allowed. For any set of variables $S$, $\mathbf{x}_S=(x_i)_{i\in S}$ denotes the values of the variables in $S$. Let $\mathbf{b}=(b_1,\ldots,b_p)$ be the chosen base cell. For a set of variables $R$, write $y(\mathbf{x}_R,\mathbf{b}_{-R})$ for the model evaluated with the variables in $R$ at their policy values and every other variable at base.
+
+Suppose that there exists a set of functions $g_S$ that meet requirements 1-3, i.e.
 
 1. Fidelity:
     $$
-    y(\mathbf{x}) = \sum_{T \in \mathcal{T}} f_T(x_T) = \sum_{S \subseteq [p]} g_S(x_S),
+    y(\mathbf{x}) = \sum_{T \in \mathcal{T}} f_T(\mathbf{x}_T) = \sum_{S \subseteq [p]} g_S(\mathbf{x}_S),
     $$ {#eq-model-from-g}
 
     where $g_\emptyset = g_0 = y(\mathbf{b})$ is the log base rate and
@@ -120,19 +120,21 @@ Suppose that there are a set of functions  $g_S$ that meet requirements 1-3, i.e
     $$
 
 3. Base neutrality
+
     $$
-    g_S(x_S) = 0 if for any i \in S x_i = b_i
+    g_S(\mathbf{x}_S) = 0 \quad \text{whenever } x_i = b_i \text{ for any } i \in S.
     $$
 
-then this representation is unique, and the functions $g_S$ can be calculated from the model as follows:
+
+then this representation is unique, and the functions $g_S$, which are log rate relativities, can be calculated from the model as follows:
 
 $$
-g_S(x_S) = \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) = \sum_{T \in \mathcal{T},\; T \supseteq S} \; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R}).
+g_S(\mathbf{x}_S) = \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) = \sum_{T \in \mathcal{T},\; T \supseteq S} \; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R}).
 $$ {#eq-key}
 
 Because the functions $g_S$ can be expressed in terms of the model terms $f_T$, the representation meets the requirements of transparency. And because constructing the functions $g_S$ requires only the model output or its terms, they are implicitly mix-independent.
 
-Because the representation is unique, it offers the possibility of being a canonical representation of loss functions, as well as meeting all of the requirements of a set of rating tables.
+Because this representation is unique, it offers the possibility of being a canonical representation of loss functions, as well as meeting all of the requirements of a set of rating tables.
 
 In [Appendix A](#sec-appendix-a) we introduce operators that allow us to represent the formula simply as $g_S = \mathbb{B}_{-S}\Delta_S\, y$ and prove the result in general, for any function, in just a few lines. 
 
@@ -151,15 +153,15 @@ We aren't claiming that a state regulator would view a 6-way interaction table d
 The fidelity requirement states that the plan reproduces the model for every policy cell:
 
 $$
-y(\mathbf{x}) = \sum_{T \in \mathcal{T}} f_T(x_T) = \sum_{S \subseteq [p]} g_S(x_S),
+y(\mathbf{x}) = \sum_{T \in \mathcal{T}} f_T(\mathbf{x}_T) = \sum_{S \subseteq [p]} g_S(\mathbf{x}_S),
 $$ {#eq-model-from-g}
 
-We are entrusting the model to account for credibility, accuracy, and balance and require the rating plan to faithfully recapitulate the model, and therefore should assign the same risk relativities to policies as the model does and have the same class balance. A rating plan that reproduces the model’s predictions exactly necessarily preserves its class and aggregate balance and its prediction errors on the same experience. The representation therefore inherits the model’s empirical strengths and limitations.
+We are entrusting the model to account for credibility, accuracy, and balance and require the rating plan to faithfully recapitulate the model, and therefore should assign the same risk relativities to policies as the model does and have the same class balance. A rating plan that reproduces the model’s predictions exactly necessarily preserves its class and aggregate balance and its prediction errors on the same experience. The decomposition representation therefore inherits the model’s empirical strengths and limitations.
 
 ## Locality
 The locality requirement demands that the tables can be operate individually and don't mix information.
 
-A table indexed by a set of variables $S$ is intended to measure the effect of moving every variable in $S$ away from the baseline to a target value. If any of them remains at baseline, this movement has not occurred, so the incremental effect represented by $r_S$ must vanish.  $g_S = 0$ ($r_S = 1$) whenever any variable in $S$ is at its base level. A table indexed by $S$ depends only on $\mathbf{x}_S$. Its entry can be selected without consulting policy variables outside $S$, the values of other tables, or an accumulated rate. A variable may occur in several tables because it may participate in several interactions. A rating plan built on a product (or sum) of rating tables accumulates in isolated increments that can be individually examined and critiqued. Each table is looked up by its own variables alone, and the tables combine in any order to give the rate.
+A table indexed by $S$ depends only on $\mathbf{x}_S$. Its entry can be selected without consulting policy variables outside $S$, the values of other tables, or an accumulated rate. A variable may occur in several tables because it may participate in several interactions. A rating plan built on a product (or sum) of rating tables accumulates in isolated increments that can be individually examined and critiqued. Each table is looked up by its own variables alone, and the tables combine in any order to give the rate.
 
 ## Base Neutrality
 Base neutrality requires that every nonconstant table is neutral whenever any of its indexed variables is at base:
@@ -169,29 +171,28 @@ g_S(\mathbf{x}_S)=0
 \quad\text{if }x_i=b_i\text{ for some }i\in S.
 $$
 
-On the multiplicative scale, the neutral value is $r_S=1$. For a two-way table this condition applies to the whole base row and base column, not only their intersection.
+A table indexed by a set of variables $S$ is intended to measure the effect of moving every variable in $S$ away from the baseline to a target value. If any of them remains at baseline, this movement has not occurred, so the incremental effect represented by $r_S$ must vanish.  $g_S = 0$ ($r_S = 1$) whenever any variable in $S$ is at its base level. On the multiplicative scale, the neutral value is $r_S=1$. For a two-way table this condition applies to the whole base row and base column, not only their intersection.
 
 ## Transparency
 The transparency requirement ensures that we can see the model through the rating plan.
 
 Equation @eq-model-from-g shows that we can express the model completely in terms of the tables $g_s$, and that those functions depend only on the model variables and the established base level. Each entry has an explicit, reproducible interpretation in terms of the model's predictions and those base levels. A reviewer can examine how the entry was obtained and how it contributes to the final rate. This is a practical objective of the representation, not a claim that an arbitrary underlying model becomes easy to explain. In practice, regulators are mostly concerned about preventing rates from being excessive, inadequate, or unfairly discriminatory. Transparency requires that every number in the rating plan can be traced to specific terms, characteristics, or predictions of the model. Stated mathematically:
 
-The rate tables $r_S(x_S)$ are functions *only* of the model variables $(x_1, x_2, \dots, x_p)$ and model terms $f_T$.
+The rate tables $r_S(\mathbf{x}_S)$ are functions *only* of the model variables $(x_1, x_2, \dots, x_p)$ and model terms $f_T$.
 
 ## Mix Independence
 Mix independence means that the plan is based on a model, not a particular experience.
 
-Equation @eq-key shows how $g_s$ can be derived from model predictions (the sum on $y$) but also directly from the model *terms* (think coefficients in a GLM), which have been tuned using the empirical data, but now represent a particular DGP. Where Bailey and Simon, Chalk, and others talks about predictive stability, we think the most rigorous way to address this concern is by talking about mix independence. The loss model underlying a rating plan gives us the distribution for the loss, $y$, conditioned on the rating variables, $x_i$: $P(Y | \mathbf{X})$. The joint distribution of losses and rating variables, $P(,\mathbf{X}Y) = P(Y|\mathbf{X})P(\mathbf{X})$, requires knowing the prior distribution $P(\mathbf{X})$, i.e. the mix. A rating table that is "reliable" should depend only on $P(Y|\mathbf{X})$ and not $P(Y,\mathbf{X})$.
+Equation @eq-key shows how $g_s$ can be derived from model predictions (the sum on $y$) but also directly from the model *terms* (think coefficients in a GLM), which have been tuned using the empirical data, but now represent a particular DGP. Where Bailey and Simon [@bailey1960twostudies], Chalk [@chalk2026glms], and others talk about reliability or predictive stability, we think the most rigorous way to address this concern is by talking about mix independence. The loss model underlying a rating plan gives us the distribution for the loss, $y$, conditioned on the rating variables, $x_i$: $P(Y | \mathbf{X})$. The joint distribution of losses and rating variables, $P(,\mathbf{X}Y) = P(Y|\mathbf{X})P(\mathbf{X})$, requires knowing the prior distribution $P(\mathbf{X})$, i.e. the mix. A rating table that is "reliable" should depend only on $P(Y|\mathbf{X})$ and not $P(Y,\mathbf{X})$.
 
 We assume that losses are driven by some data generating process (DGP) that depends on the characteristics of the insured entity and policy holder---say the combination of (house, owner, location) or (car, driver). If the marketing department begins targeting different customer bases, the mix, i.e. $P(\mathbf{X})$ would change, but DGP, i.e. $P(Y|\mathbf{X})$---the risk due to a particular person driving a particular car, or a particular house constructed a particular way standing in a particular climate---would not.
 
 Although we may *fit* our model using empirical data, to ensure our rating tables are mix-independent, we must require that they can be calculated without any reference to the empirical experience or book on which the model was tuned. In other words, we want the rating plan to depend only on the data generating process (DGP), not the book. This fundamentally excludes empirical rate relativities, but also excludes many explainable ML concepts. Functional ANOVA, (standard) Shapley values, partial relativities, ICE plots and other diagnostics are all calculated by averaging over a particular mix. Empirical relativities (cross ref to introduction) $R_i(v) = \bar{y}_i(v)/\bar{y}$ are implicitly tied to the book mix. But, even if traditional relativities are calculated from the model output rather than empirically, they can still pick up mix effects due to averaging.
 
 
-
 # Connection to fitted model terms {#sec-terms}
 
-The construction uses predictions and does not require a model to expose its internal terms. When the chosen additive-scale function does have a representation
+The construction uses predictions and does not require a model to expose its internal terms. This makes it applicable to so-called "black box" models. When the chosen additive-scale function does have a representation
 
 $$
 y(\mathbf{x})=\sum_{T\in\mathcal{T}}f_T(\mathbf{x}_T),
@@ -230,59 +231,129 @@ g_{12}(x_1,x_2)&=f_{12}(x_1,x_2)-f_{12}(x_1,b_2)\\
 $$ {#eq-term-example}
 
 The one-way table includes any variation in $f_{12}$ that remains when the other variable is at base. The interaction table contains the remainder after those baseline effects have been removed. Thus, a fitted model term and a rating table need not be the same function.
+
 It's worthwhile understanding why we need two sums in the term-wise form. The outer sum runs over every model term $f_T$ that contains all of the variables in $S$, because any of those terms could be contributing (leaking) information that belongs in the table $g_S$. The inner sum works on one particular term $f_T$: it runs over every subset $R$ of $S$, setting the variables in $R$ to their actual values $x_R$ and the remaining variables in $T$ to their base values, and applies the sign $(-1)^{|S| - |R|}$. The variables in $T$ that are not in $S$ stay at base throughout.
 
 # GLM tables as a special case {#sec-glm}
 
-$$
-g_S(x_S) = \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) = \sum_{T \in \mathcal{T},\; T \supseteq S} \; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R}).
-$$
+The familiar practice of reading rating factors from GLM coefficients is the special case of @eq-key in which the fitted terms already satisfy the base conditions. We derive the tables for an arbitrary coding and then specialize.
+
+## A GLM under any coding
+
+Under whatever coding the model uses, we can write the design-matrix columns belonging to variable $i$ as $z_{i,k}(x_i)$, $k \in K_i$. A categorical variable may contribute several columns, depending on its coding, while a numeric variable entering linearly contributes one.
 
 $$
-f_T(x_T) = \beta_T \prod_{i \in T} x_i .
-$$
+y(\mathbf{x}) = \beta_0 + \sum_{\substack{T \in \mathcal{T} \\ T \neq \emptyset}} \; \sum_{\mathbf{k} \in K_T} \beta_{T,\mathbf{k}} \prod_{i \in T} z_{i,k_i}(x_i),
+\qquad K_T = \prod_{i \in T} K_i .
+$$ {#eq-general-glm}
+
+Here $\mathbf{k} = (k_i)_{i \in T}$ selects one column for each variable in $T$, so $\beta_{T,\mathbf{k}}$ is the coefficient of one product of columns. For a main effect, $\mathbf{k}$ is a single column index. A product the model omits has coefficient zero. The constant is $f_\emptyset = \beta_0$, and a single nonconstant term is
 
 $$
-f_T(x_R, b_{T \smallsetminus R}) = \beta_T \prod_{i \in R} x_i \prod_{j \in T \smallsetminus R} b_j .
-$$
+f_T(\mathbf{x}_T) = \sum_{\mathbf{k} \in K_T} \beta_{T,\mathbf{k}} \prod_{i \in T} z_{i,k_i}(x_i) .
+$$ {#eq-glm-term}
 
-In treatment coding, every $b_i = 0$. Therefore $\prod_{j \in T \smallsetminus R} b_j = $ unless $T \setminus R = \emptyset$, i.e. $R = T \implies R = S = T$. In this special case,
+## Coded base values
 
-$$
-g_S = f_S = \beta_S \prod_{i \in S} x_i
-$$
-
-the standard ratemaking references use reference-level coding throughout and do not present alternatives.
-
-This is why the custom of using the fitted terms from a GLM with treatment coding as rating factors works. And it also offers an explanation as to why alternative codings or "contrasts" are not discussed in the insurance literature the way they are in, say, social science or epidemiology. Setting the base level to 0 in the design matrix, sometimes known as "treatment coding", is the _only_ coding (or contrast) that allows the GLM coefficients to work as rating factors.
-
-The usual coefficient-based construction works when the fitted terms already satisfy the base conditions. A sufficient setup is
+Let $c_{i,k} = z_{i,k}(b_i)$ be the _coded base value_ of column $k$ of variable $i$, i.e. the value that column takes when $x_i$ is at its base level. It is a number determined by the coding, and should not be confused with the base level $b_i$ itself. Setting the variables of $T$ outside $R \subseteq T$ to base gives
 
 $$
-y(\mathbf{x})=\beta_0+
-\sum_{\emptyset\ne T\subseteq[p]}
-\sum_{\alpha}\beta_{T,\alpha}
-\prod_{i\in T}\psi_{i,\alpha_i}(x_i),
-\qquad
-\psi_{i,\alpha_i}(b_i)=0.
-$$ {#eq-centered-basis}
+f_T(\mathbf{x}_R, \mathbf{b}_{T \smallsetminus R}) = \sum_{\mathbf{k} \in K_T} \beta_{T,\mathbf{k}} \prod_{i \in R} z_{i,k_i}(x_i) \prod_{j \in T \smallsetminus R} c_{j,k_j} .
+$$ {#eq-glm-base}
 
-Here $\alpha$ indexes the basis products used for a given variable set. Treatment-coded categorical indicators vanish at their reference level. Continuous predictors can likewise be measured from their chosen bases, for example as $x_i-b_i$ or, for positive variables, $\log(x_i/b_i)$.
-
-Every nonconstant term then vanishes whenever any of its variables is at base. Since the terms already satisfy fidelity, locality, and base neutrality, uniqueness gives $g_T=f_T$ after terms with the same variable set are grouped. In a log-link model, exponentiating these grouped terms gives the factors directly. For a treatment-coded categorical main effect, the selected coefficient is the table entry on the log scale. For a continuous effect, the coefficient parameterizes a factor function rather than being the whole table.
-
-More generally, suppose the grouped terms $f_T$ already sum to $y$ and depend only on their indexed variables. They are the baseline-relative tables if and only if every nonconstant term satisfies base neutrality. This is the theoretical criterion behind the direct use of coefficients: the fitted representation must already obey the normalization required of the tables. Zero-at-base basis functions provide a sufficient way to ensure it.
-
-This recovers specific constructions in the actuarial references. Anderson et al. [-@anderson2007guide, paras. 1.127--1.130 and 2.80--2.83] use omitted reference levels and neutral base rows and columns. Goldburd et al. [-@goldburd2025glm, secs. 2.4.2 and 5.6] explain exponentiated categorical coefficients and additional interaction effects. Holmes and Casotto [-@holmes2025lasso, sec. 1.5] give a direct coefficient-to-table example. These are instances of the same base conditions.
-
-Suppose every factor is treatment coded with its reference level at the base level, and every numeric variable is measured from its base value. Then every $b_i = 0$, so $\prod_{j \in T \smallsetminus R} b_j = 0$ unless $T \smallsetminus R = \emptyset$, that is, unless $R = T$, which with $R \subseteq S \subseteq T$ forces $R = S = T$. In this case
+Substituting into @eq-key gives, for nonempty $S$,
 
 $$
-g_S = f_S = \beta_S \prod_{i \in S} x_i .
+g_S(\mathbf{x}_S) = \sum_{\substack{T \in \mathcal{T} \\ T \supseteq S}} \; \sum_{R \subseteq S} (-1)^{|S| - |R|} \sum_{\mathbf{k} \in K_T} \beta_{T,\mathbf{k}} \prod_{i \in R} z_{i,k_i}(x_i) \prod_{j \in T \smallsetminus R} c_{j,k_j} .
+$$ {#eq-glm-g}
+
+Every piece of this sum has $R \subseteq S \subseteq T$: the first inclusion comes from the inner sum and the second from the outer sum. The constant is the model evaluated at the base cell,
+
+$$
+g_\emptyset = y(\mathbf{b}) = \beta_0 + \sum_{\substack{T \in \mathcal{T} \\ T \neq \emptyset}} \; \sum_{\mathbf{k} \in K_T} \beta_{T,\mathbf{k}} \prod_{j \in T} c_{j,k_j} .
+$$ {#eq-glm-g0}
+
+These two expressions hold for any coding. In general, the table for $S$ can collect contributions from every model term that contains $S$, and the log base rate need not equal the intercept.
+
+## When the coded base values are zero
+
+Now suppose every coded base value is zero, $c_{i,k} = 0$. In @eq-glm-g the last product vanishes unless $T \smallsetminus R$ is empty, that is, unless $T \subseteq R$. Together with $R \subseteq S \subseteq T$ this forces $R = S = T$. The one surviving piece has sign $+1$ and contains no base values, so
+
+$$
+g_S(\mathbf{x}_S) = f_S(\mathbf{x}_S) = \sum_{\mathbf{k} \in K_S} \beta_{S,\mathbf{k}} \prod_{i \in S} z_{i,k_i}(x_i)
+$$ {#eq-glm-result}
+
+for every nonempty $S \in \mathcal{T}$. If $S \notin \mathcal{T}$, no $T$ equals $S$, and $g_S = 0$. In @eq-glm-g0 every product vanishes, so $g_\emptyset = \beta_0$: the intercept is the log base rate.
+
+For a summand to survive, the product
+$$
+\prod_{j\in T\setminus R}c_{j,k_j}
+$$
+must have no factors, because every $c_{j,k_j}=0$. Thus $T\setminus R=\emptyset$, or $T\subseteq R$. Combining these relations gives
+$$
+R\subseteq S\subseteq T\subseteq R,
+$$
+and therefore
+$$
+R=S=T.
 $$
 
-This is why the custom of reading rating factors directly from the coefficients of such a GLM works. It is also the only coding for which it works: a coefficient is a table entry for its level exactly when the base level's row of the coding matrix is zero and each other level's row selects a single coefficient, which is treatment coding with the reference at base. The standard ratemaking references use this coding throughout [citations], which is consistent with that requirement, though they do not state it.
+For that surviving summand, the sign is $(-1)^0=1$, and the empty product equals one. Consequently,
+$$
+g_S(\mathbf x_S)
+=
+\sum_{k\in K_S}\beta_{S,k}
+\prod_{i\in S}z_{i,k_i}(x_i)
+=
+f_S(\mathbf x_S).
+$$
 
+
+The condition is also necessary, in the following sense. Suppose every variable has a main effect, and ask that $g_S = f_S$ hold for every choice of coefficients. Setting every coefficient except those of the main effect of variable $i$ to zero gives $g_i(x_i) = f_i(x_i) - f_i(b_i) = f_i(x_i) - \sum_{k \in K_i} \beta_{i,k}\, c_{i,k}$, which equals $f_i(x_i)$ for every choice of the $\beta_{i,k}$ only if each $c_{i,k} = 0$. Thus a coding guarantees that the fitted terms equal the tables for every choice of coefficients exactly when every coded base value is zero. A particular fitted model can satisfy the identity without this, when nonzero coded base values happen to cancel.
+
+## Which codings qualify
+
+@tbl-codings lists the coded base values of common codings.
+
+| Coding | Columns | Coded base value |
+|---|---|---|
+| Treatment, reference level at base | $z_{i,k} = \mathbf{1}[x_i = k]$, one per non-base level | $0$ |
+| Treatment, reference level elsewhere | $z_{i,k} = \mathbf{1}[x_i = k]$, one per non-reference level | $1$ for the base level's own column, $0$ for the others |
+| Sum (deviation), base at the omitted level | the base level's row is all $-1$ | $-1$ |
+| Numeric, measured from base | $z_i = x_i - b_i$ | $0$ |
+| Numeric, raw | $z_i = x_i$ | $b_i$ |
+
+: Coded base values under common codings. {#tbl-codings}
+
+Two statements should be kept apart, and the notation of @eq-glm-term shows the difference. When the coded base values are zero, a table entry is the fitted term evaluated at a cell,
+
+$$
+g_S(\mathbf{x}_S) = \sum_{\mathbf{k} \in K_S} \beta_{S,\mathbf{k}} \prod_{i \in S} z_{i,k_i}(x_i),
+$$
+
+which is in general a sum of several coefficients, each weighted by the values its columns take at that cell.
+
+*The fitted terms are the tables* whenever every coded base value is zero. Nothing else is required of the columns. This includes treatment coding at base, numeric variables measured from base, and any other basis whose functions vanish at base.
+
+*A single coefficient is a table entry* under a stronger condition: the columns are indicators, so that at each off-base cell exactly one product of columns equals one and every other product is zero. The sum then collapses to one coefficient. This is treatment coding with the reference level at base.
+
+An ordered factor with three levels shows the first without the second. Code it so that column $k$ equals one for every level above level $k$:
+
+| Level | $z_{i,1}$ | $z_{i,2}$ | Table entry $g_i$ |
+|---|---|---|---|
+| 1 (base) | $0$ | $0$ | $0$ |
+| 2 | $1$ | $0$ | $\beta_{i,1}$ |
+| 3 | $1$ | $1$ | $\beta_{i,1} + \beta_{i,2}$ |
+
+: A coding with zero coded base values whose coefficients are not all table entries. {#tbl-step-coding}
+
+The base row is zero, so the fitted term is the table. But $\beta_{i,2}$ is the step from level 2 to level 3, and the entry for level 3 is the sum of two coefficients. A numeric variable measured from its base is another case: $g_i(x_i) = \beta_i\,(x_i - b_i)$ is the table, and $\beta_i$ is a slope that parameterizes a factor function.
+
+Under treatment coding with the reference level at base, both statements hold. $K_i$ is the set of non-base levels, and exactly one product of indicators in @eq-glm-term equals one for a policy with every variable in $T$ off base. The term then reduces to a single coefficient: $g_i(\ell) = \beta_{i,\ell}$ for a main effect and $g_{ij}(\ell, m) = \beta_{ij,(\ell,m)}$ for a two-way interaction. For a log-link model the corresponding factors are $r_S = \exp(g_S)$, so each exponentiated coefficient is a table entry and $\exp(\beta_0)$ is the base rate.
+
+This is why the custom of reading rating factors from the coefficients of a treatment-coded GLM works.
+
+The treatment-coded case reproduces specific constructions in the actuarial references. Anderson et al. [-@anderson2007guide, paras. 1.127--1.130 and 2.80--2.83] use omitted reference levels and neutral base rows and columns. Goldburd et al. [-@goldburd2025glm, secs. 2.4.2 and 5.6] explain exponentiated categorical coefficients and additional interaction effects. Holmes and Casotto [-@holmes2025lasso, sec. 1.5] give a direct coefficient-to-table example. Each is an instance of zero coded base values.
 
 # Practical scope and limitations {#sec-practice}
 
@@ -342,20 +413,22 @@ Imposing the base conditions during estimation could make the fitted terms thems
 :::
 
 # Appendix A: Deriving the Construction {#sec-appendix-a .unnumbered}
+
 ## Formal Statement
+
 Nothing in the key result depends on the link function or on how the model happens to be written as a sum (or products) of terms. In this section we state and prove it for an arbitrary function $y(\mathbf{x})$. If $y$ is a log-link model the tables multiply; if $y$ is on the identity scale they add.
 
 **Theorem.** Let $y(\mathbf{x})$ be any function of $\mathbf{x} = (x_1, \dots, x_p)$ and let $\mathbf{b}$ be a base cell. For each set of variables $S \subseteq [p]$ define
 
 $$
-g_S(x_S) \;=\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) .
+g_S(\mathbf{x}_S) \;=\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) .
 $$ {#eq-general}
 
 Then
 
-1.  each $g_S$ depends only on the variables in $S$;
-2.  the tables reproduce the model: $y(\mathbf{x}) = \sum_{S \subseteq [p]} g_S(x_S)$ for every $\mathbf{x}$;
-3.  each table is modular: $g_S(x_S) = 0$ whenever $x_i = b_i$ for some $i \in S$;
+1.  The tables reproduce the model: $y(\mathbf{x}) = \sum_{S \subseteq [p]} g_S(\mathbf{x}_S)$ for every $\mathbf{x}$;
+2.  Each $g_S$ is local, i.e. it depends only on the variables in $S$;
+3.  Each table is base neutral: $g_S(\mathbf{x}_S) = 0$ whenever $x_i = b_i$ for some $i \in S$;
 
 and the $g_S$ are the only functions with these three properties.
 
@@ -369,7 +442,7 @@ Define two operators on any function $F(\mathbf{x})$:
 
 $$ \mathbb{B}_i F(\mathbf{x}) = F(\mathbf{x})\big|_{x_i = b_i}, \qquad \Delta_i = \mathbb{I} - \mathbb{B}_i , $$
 
-where $\mathbb{I}$ is the identity (leave $F$ alone). $\mathbb{B}_i$ sets variable $i$ to its base value, and $\Delta_i$ measures the change in $F$ between the actual value of $x_i$ and its base value:
+where $\mathbb{I}$ is the identity (leaves $F$ unchanged), $\mathbb{B}_i$ sets variable $i$ to its base value, and $\Delta_i$ measures the change in $F$ between the actual value of $x_i$ and its base value:
 
 $$ \Delta_i F \;=\; F(x_1, \dots, x_i, \dots, x_p) - F(x_1, \dots, b_i, \dots, x_p). $$
 
@@ -387,7 +460,7 @@ For a set $S$ write $\mathbb{B}_S = \prod_{i \in S}\mathbb{B}_i$, $\Delta_S = \p
 
 $$ \Delta_j F = F - F = 0 \qquad \text{if } F \text{ does not depend on } x_j . $$
 
-In particular for an term $f_T$, for \$j \\notin T\$:
+In particular for a term $f_T$, for $j \notin T$ .
 
 -   $\Delta_j$ kills any such term
 
@@ -417,6 +490,20 @@ $$ \mathbb{I} - \prod_k \mathbb{B}_k \;=\; \sum_{S \neq \emptyset} \mathbb{B}_{-
 
 For $p = 2$: $\mathbb{I} - \mathbb{B}_1\mathbb{B}_2 = \mathbb{B}_2\Delta_1 + \mathbb{B}_1\Delta_2 + \Delta_1\Delta_2$.
 
+@eq-baseline-identity is especially important because its left side is the operator that produces the log relativity of a policy to the base policy:
+
+$$
+\Big(\mathbb{I} - \prod_k \mathbb{B}_k\Big)\, y \;=\; y(\mathbf{x}) - y(\mathbf{b}) \;=\; \log \frac{\mu(\mathbf{x})}{\mu(\mathbf{b})} .
+$$
+
+The right side splits that relativity into one increment for each nonempty set of variables. These increments are the tables: $g_S = \mathbb{B}_{-S}\Delta_S\, y$, so that
+
+$$
+\log \frac{\mu(\mathbf{x})}{\mu(\mathbf{b})} = \sum_{S \neq \emptyset} g_S(\mathbf{x}_S),
+\qquad
+\frac{\mu(\mathbf{x})}{\mu(\mathbf{b})} = \prod_{S \neq \emptyset} r_S(\mathbf{x}_S) .
+$$
+
 ## Proof of the Theorem
 
 **There is only one candidate.** Suppose tables $g_{S'}$ exist with the three properties,[^1] so that
@@ -438,7 +525,7 @@ If tables with the three properties exist, they must be these.
 
 **The candidate works.** Now define $g_S$ by @eq-recipe and check the properties.
 
-1.  $\mathbb{B}_{-S}$ sets every variable outside $S$ to a constant, so $g_S$ depends only on $x_S$.
+1.  $\mathbb{B}_{-S}$ sets every variable outside $S$ to a constant, so $g_S$ depends only on $\mathbf{x}_S$.
 2.  By the expansion identity @eq-expansion, $y = \sum_{S} \mathbb{B}_{-S}\Delta_S\, y = \sum_{S} g_S$.
 3.  For $i \in S$, $\mathbb{B}_i\, g_S = \mathbb{B}_{-S}\,\Delta_{S \smallsetminus \{i\}}\,(\mathbb{B}_i\Delta_i)\, y = 0$.
 
@@ -450,9 +537,8 @@ $$ \Delta_S = \prod_{i \in S} (\mathbb{I} - \mathbb{B}_i) = \sum_{R \subseteq S}
 
 where $R$ is the set of variables in $S$ left alone. Since $\mathbb{B}_{-S}\mathbb{B}_{S \smallsetminus R} = \mathbb{B}_{-R}$,
 
-$$ g_S(x_S) \;=\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, \mathbb{B}_{-R}\, y \;=\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) , $$
+$$ g_S(\mathbf{x}_S) \;=\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, \mathbb{B}_{-R}\, y \;=\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, y(x_R, b_{-R}) , $$
 
 which is @eq-general. To see how the $g_S$ relate to the $f_T$, substitute $y = \sum_{T \in \mathcal{T}} f_T$. By linearity the operators act on one term at a time; $\Delta_S f_T = 0$ unless $S \subseteq T$, and $\mathbb{B}_j f_T = f_T$ for $j \notin T$. So
 
 $$ g_S \;=\; \sum_{T \in \mathcal{T},\; T \supseteq S} \mathbb{B}_{T \smallsetminus S}\,\Delta_S\, f_T \;=\; \sum_{T \in \mathcal{T},\; T \supseteq S}\; \sum_{R \subseteq S} (-1)^{|S| - |R|}\, f_T(x_R, b_{T \smallsetminus R}) . $$ {#eq-recipe-terms}
-
